@@ -1,9 +1,12 @@
 """Compact file tabs with a consistent close target at all Windows scales."""
 
 from pathlib import Path
-from PySide6.QtCore import Qt, QRectF, QSize
-from PySide6.QtGui import QPainter, QColor, QPen, QFont
-from PySide6.QtWidgets import QTabBar, QAbstractButton
+
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import QAbstractButton, QTabBar
+
+from facetdeck.i18n import tr
 
 
 class Close(QAbstractButton):
@@ -11,10 +14,13 @@ class Close(QAbstractButton):
         super().__init__(bar)
         self.bar = bar
         self.setFixedSize(24, 24)
-        self.setAccessibleName("Tab schließen")
-        self.setToolTip("Schließen    Strg+W")
+        self.localize()
         self.setCursor(Qt.PointingHandCursor)
         self.clicked.connect(self.request)
+
+    def localize(self):
+        self.setAccessibleName(tr("Tab schließen"))
+        self.setToolTip(tr("Schließen    Strg+W"))
 
     def request(self):
         for i in range(self.bar.count()):
@@ -63,8 +69,7 @@ class ModelTabs(QTabBar):
                 250,
                 max(
                     168,
-                    self.fontMetrics().horizontalAdvance(Path(self.tabText(i)).stem)
-                    + 114,
+                    self.fontMetrics().horizontalAdvance(Path(self.tabText(i)).stem) + 114,
                 ),
             ),
             47,
@@ -124,8 +129,6 @@ class ModelTabs(QTabBar):
             p.drawText(
                 text,
                 Qt.AlignVCenter | Qt.AlignLeft,
-                p.fontMetrics().elidedText(
-                    name.stem, Qt.ElideMiddle, int(text.width())
-                ),
+                p.fontMetrics().elidedText(name.stem, Qt.ElideMiddle, int(text.width())),
             )
         p.end()

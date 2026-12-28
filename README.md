@@ -1,50 +1,67 @@
-# FacetDeck
+# FacetDeck Â· STEP and STL viewer for Windows
 
-A local, tabbed 3D viewer for Windows. Open CAD parts and triangle meshes side by side in separate tabs. The current interface is in German.
+[![Windows checks](https://github.com/Ex0ry/FacetDeck/actions/workflows/tests.yml/badge.svg)](https://github.com/Ex0ry/FacetDeck/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/Ex0ry/FacetDeck)](https://github.com/Ex0ry/FacetDeck/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![FacetDeck showing a generated annular part in one of two tabs](preview.png)
+FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle meshes in separate tabs, check whether a model fits your print bed, and send an STL copy to your slicer. Models stay on your PC. Viewing and print preparation require no account or cloud service.
+
+[Download the Windows x64 ZIP from the latest release](https://github.com/Ex0ry/FacetDeck/releases/latest)
+
+![FacetDeck model viewport, file tabs and 3D print inspector](docs/images/preview.png)
+
+## What to try first
+
+1. Open a part, choose **3D print → Print** and run the mesh check. Each edge count and measurement has its own row. Pick an overhang threshold or move the Z section through the interior.
+2. Select **Layers** for a filament preview, starting at **0.20 mm**. In **Material**, pick a color and finish. The layer pattern is generated on the GPU and fades below pixel size. Solid view stays smooth. This is a surface approximation, not a G-code simulation.
+3. With multiple parts in one view, use **Material** to isolate, hide, color or align individual parts. **Tools** combines loaded tabs on a new plate, compares print orientations and arranges parts with clearance. Review the result before slicing.
+4. Choose **Open in slicer** to send the visible geometry as an STL copy. Pick an installed slicer or browse to its local executable. Colors and source assembly metadata are absent from STL.
+
+## Install on Windows
+
+1. Download the **FacetDeck Windows x64 ZIP** under **Assets**. Extract the entire archive to a short, permanent folder you can write to, such as `D:\Apps\FacetDeck`.
+2. Run **Setup.cmd** from the extracted folder. The online setup downloads uv, installs managed Python 3.12.13 locally, creates a project environment and builds the Windows launcher.
+3. Open **FacetDeck.exe**. In Windows **Settings â†’ Apps â†’ Default apps â†’ FacetDeck**, choose the extensions you want to open by double-click. You can reopen this page from **â€¢â€¢â€¢ â†’ Default apps**.
+
+The launcher is unsigned. If your organization restricts scripts or unsigned apps, ask your administrator before installing. The viewer requires an OpenGL 3.3 capable driver.
+
+## Supported file formats
+
+| Geometry | Extensions |
+| --- | --- |
+| CAD surfaces tessellated for viewing | STEP, STP, IGES, IGS, BREP |
+| Triangle meshes and scene geometry | STL, OBJ, PLY, OFF, 3MF, GLB, glTF |
+
+Keep companion files next to the model. The viewer focuses on surfaces. It omits original textures, animation, standalone curves and point clouds.
+
+## Inspect a model
+
+Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **â€¢â€¢â€¢ â†’ Language** to follow the system or select English, Deutsch, EspaÃ±ol or FranÃ§ais. On a German installation, look for **Sprache / Language**.
+
+- **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
+- **Check printability.** Open the 3D print panel to compare dimensions with your bed, count open and overused edges, inspect volume and highlight overhangs at an adjustable angle.
+- **Prepare parts.** Rotate, scale or repair a mesh. Auto-orientation evaluates six axis-aligned positions and candidates from planar faces. Work with multiple parts, split disconnected STL components on demand and pack parts on a rectangular bed.
+- **Export a copy.** Save a separate STL or pass an STL copy to a local slicer. Review supports, toolpaths and machine settings in the slicer before printing.
+
+Print checks assume Z up and one millimetre per display unit. Verify the scale of unitless files. Overhangs, orientation and packing are estimates. Repair can fill intentional openings. Section and filament previews affect appearance only. STL loses colors, assembly structure and units.
 
 ## Run from source
 
-Use Windows x64, Python 3.12 and an OpenGL 3.3 capable driver. From the project folder in PowerShell with uv installed, run
+Use [uv](https://docs.astral.sh/uv/) on Windows x64 with Python 3.12. Run these commands in PowerShell from the checkout root.
 
 ```powershell
-uv venv --python 3.12 .venv
-uv pip install --python .venv\Scripts\python.exe -r requirements.txt
-.\.venv\Scripts\python.exe viewer.py
+uv sync --locked
+uv run --locked -m facetdeck.viewer
 ```
 
-For the per-user Windows launcher, Desktop and Start menu shortcuts and Open With entries, run `pwsh -File install.ps1 -Defaults` in the permanent checkout. This uses the Windows .NET Framework compiler and opens Default Apps. Select FacetDeck for the extensions you want. Run `pwsh -File associations.ps1` to check effective handlers. The optional `-Apply` switch sets per-user class defaults for every listed extension. Windows user choices take precedence. Choose replacement defaults before running `pwsh -File install.ps1 -Uninstall` to remove registration and shortcuts. Delete the checkout separately if desired.
+See the [development guide](https://github.com/Ex0ry/FacetDeck/blob/main/docs/DEVELOPMENT.md) for architecture, checks and Windows integration. [Contributions](https://github.com/Ex0ry/FacetDeck/blob/main/CONTRIBUTING.md) are welcome. [Report vulnerabilities privately](https://github.com/Ex0ry/FacetDeck/security/advisories/new).
 
-## Viewing
+## License
 
-Drop files, select multiple files with Ctrl+O or open another file from Explorer. Ctrl+Tab switches models, Ctrl+W closes a tab and F5 reloads the file. The recent menu remembers up to ten local paths in the current user's Qt settings.
+FacetDeck is available under the [MIT license](LICENSE). Dependencies have their own [licenses and notices](THIRD_PARTY.md).
 
-| Control | Action |
-| --- | --- |
-| Left drag / right drag | Orbit / pan |
-| Wheel / + / − | Zoom at pointer / zoom at center |
-| F or double-click | Fit model |
-| 1 / 2 / 3 / 4 | Isometric / front / right / top |
-| W | Toggle triangle wireframe |
-| Ctrl+S | Save viewport as PNG |
-| F11 / Esc | Toggle full screen / return to window |
+## Releases and checks
 
-**CAD** · STEP, STP, IGES, IGS and Open CASCADE BREP. CAD surfaces are tessellated for display. Dimensions are approximate axis-aligned extents of the displayed mesh. STEP and IGES use millimetres after conversion.
+[Changelog](CHANGELOG.md) · [Contributing](https://github.com/Ex0ry/FacetDeck/blob/main/CONTRIBUTING.md) · [Code of conduct](https://github.com/Ex0ry/FacetDeck/blob/main/CODE_OF_CONDUCT.md) · [Security](https://github.com/Ex0ry/FacetDeck/blob/main/SECURITY.md)
 
-**Mesh** · STL, OBJ, PLY, OFF, 3MF, GLB and glTF. Use face meshes and keep local companion files beside the model. The viewer shows geometry in a single finish. Textures, animation, standalone curves and point clouds are outside the current scope. Native model units can vary by format.
-
-## Performance
-
-A single OpenGL view draws a static vertex buffer on demand. A background queue imports one file at a time. Binary STL uses packed NumPy records. Open CASCADE and trimesh load on demand. Each tab keeps its own camera. Inactive mesh data may be reloaded above a 512 MiB cache budget. Native importers and the active model can require additional memory.
-
-See [contributing](CONTRIBUTING.md) for tests and [agent guidance](AGENTS.md) for repository conventions. This is a source preview. Store packaging, dependency notices for redistribution and signing are pending.
-
-
-## Print preparation
-
-Click **3D-Druck** to toggle the inspector. Compare XYZ dimensions with the configured build volume. The initial setting is 220 × 220 × 250 mm. A fit check assumes the current orientation, a rectangular build area and one millimetre per display unit. Check scale before exporting unitless models.
-
-**Netz prüfen** counts open and overused edges and reports solid volume when available. The orange overlay highlights downward-facing slopes beyond 45° with Z up, excluding the build plane. It uses face winding, so inspect normal consistency first. This heuristic does not simulate bridging, infill, support or slicing. Edge closure alone cannot detect every self-intersection or nested shell.
-
-Rotate the actual mesh in quarter turns, scale uniformly by percentage or try **Netz reparieren**. Repair removes repeated and degenerate triangles, reorients faces and triangulates simple planar boundary loops up to 4096 vertices. It can cover intended openings. Inspect the result, undo if needed and check any remaining defects in a slicer. Keep a separate source copy. Up to four edits can be undone per tab, subject to memory limits. STL export centers the part in XY and places its lowest point at Z=0. Assembly structure, original placement, units and materials are lost on STL export.
+Open an issue with a minimal, synthetic reproduction if a file fails to load. For proposed changes, include a screenshot or measured difference where possible. If you use FacetDeck regularly, a star helps other makers find the project.

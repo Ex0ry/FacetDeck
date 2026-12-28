@@ -1,0 +1,712 @@
+{
+  "Öffnen": {
+    "en": "Open",
+    "es": "Abrir",
+    "fr": "Ouvrir"
+  },
+  "Zuletzt": {
+    "en": "Recent",
+    "es": "Recientes",
+    "fr": "Récents"
+  },
+  "Flächen": {
+    "en": "Solid",
+    "fr": "Surfaces",
+    "es": "Sólido"
+  },
+  "Drahtgitter": {
+    "en": "Wireframe",
+    "fr": "Fil de fer",
+    "es": "Alambre"
+  },
+  "Vollbild   F11": {
+    "en": "Full screen   F11",
+    "es": "Pantalla completa   F11",
+    "fr": "Plein écran   F11"
+  },
+  "3D-Druck": {
+    "en": "3D print",
+    "fr": "Impression 3D",
+    "es": "Impresión 3D"
+  },
+  "Weitere Optionen": {
+    "en": "More options",
+    "es": "Más opciones",
+    "fr": "Plus d’options"
+  },
+  "3D-Modell öffnen": {
+    "en": "Open a 3D model",
+    "es": "Abrir un modelo 3D",
+    "fr": "Ouvrir un modèle 3D"
+  },
+  "Dateien hier ablegen oder auf dem PC auswählen": {
+    "en": "Drop files here or choose them from your computer",
+    "es": "Arrastra archivos aquí o selecciónalos en tu equipo",
+    "fr": "Déposez des fichiers ici ou sélectionnez-les sur votre ordinateur"
+  },
+  "Dateien auswählen": {
+    "en": "Choose files",
+    "es": "Elegir archivos",
+    "fr": "Choisir des fichiers"
+  },
+  "Iso": {
+    "en": "Iso",
+    "es": "Iso",
+    "fr": "Iso"
+  },
+  "Vorne": {
+    "en": "Front",
+    "es": "Frontal",
+    "fr": "Face"
+  },
+  "Rechts": {
+    "en": "Right",
+    "es": "Derecha",
+    "fr": "Droite"
+  },
+  "Oben": {
+    "en": "Top",
+    "es": "Superior",
+    "fr": "Dessus"
+  },
+  "Verkleinern": {
+    "en": "Zoom out",
+    "es": "Alejar",
+    "fr": "Zoom arrière"
+  },
+  "Einpassen": {
+    "en": "Fit",
+    "es": "Ajustar",
+    "fr": "Cadrer"
+  },
+  "Vergrößern": {
+    "en": "Zoom in",
+    "es": "Acercar",
+    "fr": "Zoom avant"
+  },
+  "Links drehen     ·     Rechts verschieben     ·     Rad zoomen": {
+    "en": "Left drag to rotate     ·     Right drag to pan     ·     Scroll to zoom",
+    "es": "Izquierdo: girar     ·     Derecho: desplazar     ·     Rueda: zoom",
+    "fr": "Gauche : pivoter     ·     Droite : déplacer     ·     Molette : zoom"
+  },
+  "Bereit": {
+    "en": "Ready",
+    "es": "Listo",
+    "fr": "Prêt"
+  },
+  "3D-Modelle (": {
+    "en": "3D models (",
+    "es": "Modelos 3D (",
+    "fr": "Modèles 3D ("
+  },
+  "Modelle öffnen": {
+    "en": "Open models",
+    "es": "Abrir modelos",
+    "fr": "Ouvrir des modèles"
+  },
+  "Keine Dateien": {
+    "en": "No recent files",
+    "es": "Sin archivos recientes",
+    "fr": "Aucun fichier récent"
+  },
+  "Neu laden     F5": {
+    "en": "Reload     F5",
+    "es": "Volver a cargar     F5",
+    "fr": "Recharger     F5"
+  },
+  "Ansicht als PNG speichern     Strg+S": {
+    "en": "Save view as PNG     Ctrl+S",
+    "es": "Guardar vista como PNG     Ctrl+S",
+    "fr": "Enregistrer la vue en PNG     Ctrl+S"
+  },
+  "Vollbild     F11": {
+    "en": "Full screen     F11",
+    "es": "Pantalla completa     F11",
+    "fr": "Plein écran     F11"
+  },
+  "Tab schließen     Strg+W": {
+    "en": "Close tab     Ctrl+W",
+    "es": "Cerrar pestaña     Ctrl+W",
+    "fr": "Fermer l’onglet     Ctrl+W"
+  },
+  "Tab schließen": {
+    "en": "Close tab",
+    "es": "Cerrar pestaña",
+    "fr": "Fermer l’onglet"
+  },
+  "Schließen    Strg+W": {
+    "en": "Close    Ctrl+W",
+    "es": "Cerrar    Ctrl+W",
+    "fr": "Fermer    Ctrl+W"
+  },
+  "Vorschau verwerfen": {
+    "en": "Discard preview",
+    "es": "Descartar vista previa",
+    "fr": "Abandonner l’aperçu"
+  },
+  " enthält Änderungen. Vorschau verwerfen?": {
+    "en": " has changes. Discard the preview?",
+    "es": " tiene cambios. ¿Descartar la vista previa?",
+    "fr": " contient des modifications. Abandonner l’aperçu ?"
+  },
+  "Modell konnte nicht geöffnet werden\n\n": {
+    "en": "Could not open the model\n\n",
+    "es": "No se pudo abrir el modelo\n\n",
+    "fr": "Impossible d’ouvrir le modèle\n\n"
+  },
+  "\n\nF5 zum erneuten Laden": {
+    "en": "\n\nPress F5 to reload",
+    "es": "\n\nPulsa F5 para volver a cargar",
+    "fr": "\n\nAppuyez sur F5 pour recharger"
+  },
+  "Ladefehler": {
+    "en": "Load error",
+    "es": "Error de carga",
+    "fr": "Erreur de chargement"
+  },
+  "\n\nModell wird geladen …": {
+    "en": "\n\nLoading model…",
+    "es": "\n\nCargando modelo…",
+    "fr": "\n\nChargement du modèle…"
+  },
+  "Lädt …": {
+    "en": "Loading…",
+    "es": "Cargando…",
+    "fr": "Chargement…"
+  },
+  "Modelleinheiten": {
+    "en": "model units",
+    "es": "unidades de modelo",
+    "fr": "unités du modèle"
+  },
+  "Dreiecke": {
+    "en": "triangles",
+    "es": "triángulos",
+    "fr": "triangles"
+  },
+  "Ansicht speichern": {
+    "en": "Save view",
+    "es": "Guardar vista",
+    "fr": "Enregistrer la vue"
+  },
+  "PNG konnte nicht gespeichert werden.": {
+    "en": "Could not save the PNG file.",
+    "es": "No se pudo guardar el archivo PNG.",
+    "fr": "Impossible d’enregistrer le fichier PNG."
+  },
+  "Das laufende Fenster reagiert nicht.": {
+    "en": "The existing window is not responding.",
+    "es": "La ventana abierta no responde.",
+    "fr": "La fenêtre ouverte ne répond pas."
+  },
+  "Fehler beim Einlesen.": {
+    "en": "Could not read the file.",
+    "es": "No se pudo leer el archivo.",
+    "fr": "Impossible de lire le fichier."
+  },
+  "Fehler bei der Verarbeitung": {
+    "en": "Processing failed",
+    "es": "Error de procesamiento",
+    "fr": "Échec du traitement"
+  },
+  "Druckprüfung": {
+    "en": "Print check",
+    "fr": "Contrôle 3D",
+    "es": "Prueba 3D"
+  },
+  "Druckbett ändern": {
+    "en": "Edit print bed",
+    "fr": "Modifier le plateau",
+    "es": "Cambiar la base"
+  },
+  "Netz prüfen": {
+    "en": "Check mesh",
+    "es": "Comprobar malla",
+    "fr": "Vérifier le maillage"
+  },
+  "Überhänge anzeigen": {
+    "en": "Show overhangs",
+    "es": "Ver voladizos",
+    "fr": "Afficher les surplombs"
+  },
+  "Orange markiert nach unten gerichtete Flächen über 45° abseits der Grundfläche. Z ist oben.": {
+    "en": "Orange highlights downward-facing surfaces over 45° away from the build plate. Z points up.",
+    "es": "El naranja indica las caras orientadas hacia abajo con más de 45° de inclinación fuera de la base. Z apunta hacia arriba.",
+    "fr": "Les faces orientées vers le bas à plus de 45° hors du plan de base apparaissent en orange. L’axe Z pointe vers le haut."
+  },
+  "Größe ändern": {
+    "en": "Resize",
+    "es": "Cambiar tamaño",
+    "fr": "Redimensionner"
+  },
+  "Netz reparieren": {
+    "en": "Repair mesh",
+    "es": "Reparar malla",
+    "fr": "Réparer le maillage"
+  },
+  "Rückgängig": {
+    "en": "Undo",
+    "fr": "Annuler",
+    "es": "Deshacer"
+  },
+  "STL-Kopie speichern": {
+    "en": "Save STL copy",
+    "fr": "Enregistrer une copie STL",
+    "es": "Guardar copia STL"
+  },
+  "Passt auf ": {
+    "en": "Fits ",
+    "es": "Cabe en ",
+    "fr": "Compatible avec "
+  },
+  "Zu groß für ": {
+    "en": "Too large for ",
+    "es": "Demasiado grande para ",
+    "fr": "Trop grand pour "
+  },
+  "Wasserdicht": {
+    "en": "Watertight",
+    "es": "Estanca",
+    "fr": "Étanche"
+  },
+  "Netzfehler": {
+    "en": "Mesh issues",
+    "es": "Errores de malla",
+    "fr": "Défauts du maillage"
+  },
+  " · Normalen prüfen": {
+    "en": " · Check normals",
+    "es": " · Revisar normales",
+    "fr": " · Vérifier les normales"
+  },
+  "In Bearbeitung …": {
+    "en": "Processing…",
+    "es": "Procesando…",
+    "fr": "Traitement en cours…"
+  },
+  "Druckbett": {
+    "en": "Print bed",
+    "es": "Base de impresión",
+    "fr": "Plateau"
+  },
+  "Breite × Tiefe × Höhe in mm": {
+    "en": "Width × depth × height in mm",
+    "es": "Ancho × fondo × alto en mm",
+    "fr": "Largeur × profondeur × hauteur en mm"
+  },
+  "Gleichmäßig skalieren (%)": {
+    "en": "Uniform scale (%)",
+    "es": "Escala uniforme (%)",
+    "fr": "Échelle uniforme (%)"
+  },
+  "Doppelte und entartete Dreiecke entfernen, Normalen ausrichten und ebene Löcher schließen? Auch beabsichtigte Öffnungen können geschlossen werden. Prüfe danach die Vorschau.": {
+    "en": "Remove duplicate and degenerate triangles, align normals and fill planar holes? This may also close intentional openings. Check the preview afterwards.",
+    "es": "¿Eliminar triángulos duplicados y degenerados, orientar las normales y tapar agujeros planos? También se pueden cerrar aberturas intencionadas. Revisa la vista previa al terminar.",
+    "fr": "Supprimer les triangles en double et dégénérés, orienter les normales et combler les trous plans ? Cela peut aussi fermer des ouvertures voulues. Vérifiez ensuite l’aperçu."
+  },
+  "Bitte einen neuen Dateinamen wählen.": {
+    "en": "Choose a new file name.",
+    "es": "Elige otro nombre de archivo.",
+    "fr": "Choisissez un nouveau nom de fichier."
+  },
+  "STL gespeichert · ": {
+    "en": "STL saved · ",
+    "es": "STL guardado · ",
+    "fr": "STL enregistré · "
+  },
+  "Vorschau geändert · Als Kopie speichern": {
+    "en": "Preview changed · Save a copy",
+    "es": "Vista previa modificada · Guardar copia",
+    "fr": "Aperçu modifié · Enregistrer une copie"
+  },
+  "Änderung zurückgenommen": {
+    "en": "Change undone",
+    "es": "Cambio deshecho",
+    "fr": "Modification annulée"
+  },
+  "BREP-Datei ist ungültig.": {
+    "en": "Invalid BREP file.",
+    "es": "Archivo BREP no válido.",
+    "fr": "Fichier BREP non valide."
+  },
+  "CAD-Datei enthält keine lesbare Geometrie.": {
+    "en": "The CAD file contains no readable geometry.",
+    "es": "El archivo CAD no contiene geometría legible.",
+    "fr": "Le fichier CAO ne contient aucune géométrie lisible."
+  },
+  "Vernetzung fehlgeschlagen.": {
+    "en": "Meshing failed.",
+    "es": "No se pudo generar la malla.",
+    "fr": "Échec de la création du maillage."
+  },
+  "Keine darstellbaren Flächen gefunden.": {
+    "en": "No displayable faces found.",
+    "es": "No se encontraron caras que se puedan mostrar.",
+    "fr": "Aucune face à afficher."
+  },
+  "Unbekanntes Dateiformat.": {
+    "en": "Unknown file format.",
+    "es": "Formato de archivo desconocido.",
+    "fr": "Format de fichier inconnu."
+  },
+  "Keine gültigen Dreiecksflächen gefunden.": {
+    "en": "No valid triangles found.",
+    "es": "No se encontraron triángulos válidos.",
+    "fr": "Aucun triangle valide trouvé."
+  },
+  "Das Modell hat keine Ausdehnung.": {
+    "en": "The model has zero size.",
+    "es": "Las dimensiones del modelo son nulas.",
+    "fr": "Les dimensions du modèle sont nulles."
+  },
+  "Keine gültigen Flächen übrig.": {
+    "en": "No valid faces remain.",
+    "es": "No quedan caras válidas.",
+    "fr": "Il ne reste aucune face valide."
+  },
+  "Unbekannte Aktion": {
+    "en": "Unknown action",
+    "es": "Acción desconocida",
+    "fr": "Action inconnue"
+  },
+  "Sprache": {
+    "en": "Language",
+    "fr": "Langue",
+    "es": "Idioma"
+  },
+  "Systemsprache": {
+    "en": "System language",
+    "fr": "Langue du système",
+    "es": "Idioma del sistema"
+  },
+  "Standard-Apps …": {
+    "en": "Default apps …",
+    "es": "Aplicaciones predeterminadas …",
+    "fr": "Applications par défaut …"
+  },
+  "Windows-Einstellungen konnten nicht geöffnet werden.": {
+    "en": "Could not open Windows Settings.",
+    "es": "No se pudo abrir la configuración de Windows.",
+    "fr": "Impossible d’ouvrir les paramètres Windows."
+  },
+  "Netzanalyse": {
+    "en": "Mesh analysis",
+    "fr": "Analyse du maillage",
+    "es": "Análisis de malla"
+  },
+  "Offene Kanten": {
+    "en": "Open edges",
+    "fr": "Arêtes ouvertes",
+    "es": "Aristas abiertas"
+  },
+  "Mehrfach belegte Kanten": {
+    "en": "Non-manifold edges",
+    "es": "Aristas no múltiples",
+    "fr": "Arêtes non-manifold"
+  },
+  "Volumen": {
+    "en": "Volume",
+    "es": "Volumen",
+    "fr": "Volume"
+  },
+  "Korrekturen": {
+    "en": "Adjustments",
+    "es": "Ajustes",
+    "fr": "Ajustements"
+  },
+  "Um Achse drehen": {
+    "en": "Rotate around axis",
+    "fr": "Rotation autour de l’axe",
+    "es": "Girar alrededor del eje"
+  },
+  "1 Modelleinheit = 1 mm": {
+    "en": "1 model unit = 1 mm",
+    "fr": "1 unité du modèle = 1 mm",
+    "es": "1 unidad del modelo = 1 mm"
+  },
+  "Überhang > 45°": {
+    "en": "Overhang > 45°",
+    "fr": "Surplomb > 45°",
+    "es": "Voladizo > 45°"
+  },
+  "Normalen prüfen": {
+    "en": "Check face normals",
+    "fr": "Vérifier les normales",
+    "es": "Revisar las normales"
+  },
+  "Teil sichtbar": {
+    "en": "Show part",
+    "fr": "Afficher la pièce",
+    "es": "Mostrar pieza"
+  },
+  "Nur dieses": {
+    "en": "Isolate",
+    "fr": "Isoler",
+    "es": "Aislar"
+  },
+  "Alle zeigen": {
+    "en": "Show all",
+    "fr": "Tout afficher",
+    "es": "Mostrar todo"
+  },
+  "Material": {
+    "en": "Material",
+    "es": "Material",
+    "fr": "Matériau"
+  },
+  "Nur Vorschau · STL enthält keine Farben.": {
+    "en": "Preview only · STL carries no colors.",
+    "fr": "Aperçu uniquement · STL sans couleurs.",
+    "es": "Solo vista previa · STL sin colores."
+  },
+  "Einzelteile erkennen": {
+    "en": "Detect separate parts",
+    "fr": "Détecter les pièces",
+    "es": "Detectar piezas"
+  },
+  "Ausrichten": {
+    "en": "Align",
+    "fr": "Aligner",
+    "es": "Alinear"
+  },
+  "Referenzteil": {
+    "en": "Reference part",
+    "fr": "Pièce de référence",
+    "es": "Pieza de referencia"
+  },
+  "Zentrieren": {
+    "en": "Center",
+    "fr": "Centrer",
+    "es": "Centrar"
+  },
+  "Oben aufsetzen": {
+    "en": "Stack on top",
+    "fr": "Empiler au-dessus",
+    "es": "Colocar encima"
+  },
+  "Danebenstellen": {
+    "en": "Place beside",
+    "fr": "Placer à côté",
+    "es": "Colocar al lado"
+  },
+  "Auf Druckbett legen": {
+    "en": "Place on bed",
+    "fr": "Poser sur le plateau",
+    "es": "Colocar en la base"
+  },
+  "Position zurücksetzen": {
+    "en": "Reset position",
+    "fr": "Réinitialiser la position",
+    "es": "Restablecer posición"
+  },
+  "Bauteile": {
+    "en": "Parts",
+    "fr": "Pièces",
+    "es": "Piezas"
+  },
+  "Teil": {
+    "en": "Part",
+    "fr": "Pièce",
+    "es": "Pieza"
+  },
+  "Eigene Farbe …": {
+    "en": "Custom color …",
+    "fr": "Couleur perso …",
+    "es": "Color propio …"
+  },
+  "Schichten": {
+    "en": "Layers",
+    "es": "Capas",
+    "fr": "Couches"
+  },
+  "Schichthöhe": {
+    "en": "Layer height",
+    "es": "Altura de capa",
+    "fr": "Hauteur de couche"
+  },
+  "Druck": {
+    "en": "Print",
+    "fr": "Impression",
+    "es": "Impresión"
+  },
+  "Überhang": {
+    "en": "Overhang",
+    "es": "Voladizo",
+    "fr": "Surplomb"
+  },
+  "Winkel": {
+    "en": "Angle",
+    "fr": "Angle",
+    "es": "Ángulo"
+  },
+  "Z-Schnitt": {
+    "en": "Z section",
+    "es": "Corte Z",
+    "fr": "Coupe Z"
+  },
+  "Orange zeigt nach unten gerichtete Flächen über dem Winkel zur Horizontalen. Z ist oben.": {
+    "en": "Orange marks faces that slope downward beyond the selected angle from horizontal. Z is up.",
+    "es": "El naranja identifica las caras inclinadas hacia abajo por encima del ángulo elegido. Z hacia arriba.",
+    "fr": "En orange, les faces inclinées vers le bas au-delà du seuil choisi. Z vers le haut."
+  },
+  "Drucklage optimieren": {
+    "en": "Optimize print orientation",
+    "es": "Optimizar orientación",
+    "fr": "Optimiser l’orientation"
+  },
+  "Auf Druckbett anordnen": {
+    "en": "Arrange on bed",
+    "es": "Distribuir en la base",
+    "fr": "Disposer sur le plateau"
+  },
+  "Tabs kombinieren": {
+    "en": "Combine tabs",
+    "es": "Combinar pestañas",
+    "fr": "Regrouper les onglets"
+  },
+  "Abstand in mm": {
+    "en": "Spacing in mm",
+    "fr": "Espacement en mm",
+    "es": "Separación en mm"
+  },
+  "Keine passende Anordnung auf diesem Druckbett gefunden.": {
+    "en": "No layout found for this bed.",
+    "fr": "Aucune disposition ne convient à ce plateau.",
+    "es": "No se encontró una disposición para esta base."
+  },
+  "Ungültige Druckbett- oder Teiledaten.": {
+    "en": "Invalid bed or part data.",
+    "fr": "Dimensions du plateau ou des pièces incorrectes.",
+    "es": "Datos de base o piezas no válidos."
+  },
+  "Nur ein Teil gefunden.": {
+    "en": "One part found.",
+    "fr": "Une seule pièce détectée.",
+    "es": "Solo se encontró una pieza."
+  },
+  "Mindestens zwei Modelle öffnen.": {
+    "en": "Open at least two models.",
+    "fr": "Ouvrez au moins deux modèles.",
+    "es": "Abre al menos dos modelos."
+  },
+  "Im Slicer öffnen": {
+    "en": "Open in slicer",
+    "es": "Abrir en laminador",
+    "fr": "Ouvrir dans le trancheur"
+  },
+  "Slicer auswählen …": {
+    "en": "Choose slicer …",
+    "fr": "Choisir un trancheur …",
+    "es": "Elegir laminador …"
+  },
+  "Slicer gestartet": {
+    "en": "Slicer started",
+    "fr": "Trancheur lancé",
+    "es": "Laminador abierto"
+  },
+  "Lage optimiert": {
+    "en": "Orientation optimized",
+    "fr": "Orientation optimisée",
+    "es": "Orientación optimizada"
+  },
+  "Sichtbare Teile als Kopie": {
+    "en": "Visible parts as a copy",
+    "fr": "Copie des pièces visibles",
+    "es": "Copia de piezas visibles"
+  },
+  "Neu berechnen": {
+    "en": "Recalculate",
+    "fr": "Recalculer",
+    "es": "Volver a calcular"
+  },
+  "Ausrichtung nach Überhang, Auflage und Bauraum vergleichen.": {
+    "en": "Compare overhangs, bed contact and build volume.",
+    "es": "Comparar voladizos, contacto y volumen de impresión.",
+    "fr": "Comparer les surplombs, le contact et le volume disponible."
+  },
+  "Vorschau der sichtbaren Teile als STL an den Slicer übergeben.": {
+    "en": "Send an STL copy of visible parts to the slicer.",
+    "es": "Enviar al laminador una copia STL de las piezas visibles.",
+    "fr": "Envoyer une copie STL des pièces visibles au trancheur."
+  },
+  "Werkzeuge": {
+    "en": "Tools",
+    "es": "Herramientas",
+    "fr": "Outils"
+  },
+  "Druckvorbereitung": {
+    "en": "Print preparation",
+    "es": "Preparación",
+    "fr": "Préparation"
+  },
+  "Drucklage optimiert": {
+    "en": "Orientation optimized",
+    "es": "Orientación optimizada",
+    "fr": "Orientation optimisée"
+  },
+  "Anteil der Oberfläche mit Überhang außerhalb des Druckbetts": {
+    "en": "Share of overhanging area excluding the build plate",
+    "fr": "Part de la surface en surplomb hors du plateau",
+    "es": "Porcentaje de superficie en voladizo fuera de la base"
+  },
+  "X   mm": {
+    "en": "X   mm",
+    "fr": "X   mm",
+    "es": "X   mm"
+  },
+  "Y   mm": {
+    "en": "Y   mm",
+    "fr": "Y   mm",
+    "es": "Y   mm"
+  },
+  "Z   mm": {
+    "en": "Z   mm",
+    "fr": "Z   mm",
+    "es": "Z   mm"
+  },
+  "Anteil der Gesamtfläche mit Überhang außerhalb der Bodenfläche": {
+    "en": "Overhanging surface area excluding the build plate as a percentage of the total surface",
+    "es": "Porcentaje del área total en voladizo fuera de la base",
+    "fr": "Pourcentage de surface en surplomb hors du plateau"
+  },
+  "Unterseite": {
+    "en": "Bottom",
+    "fr": "Dessous",
+    "es": "Parte inferior"
+  },
+  "Kontrolle": {
+    "en": "Inspect",
+    "fr": "Inspecter",
+    "es": "Inspección"
+  },
+  "Material und Teile": {
+    "en": "Material and parts",
+    "fr": "Matériau et pièces",
+    "es": "Material y piezas"
+  },
+  "face": {
+    "en": "flat face",
+    "fr": "face plane",
+    "es": "cara plana"
+  },
+  "Eintrag erforderlich": {
+    "en": "Entry required",
+    "fr": "Saisie requise",
+    "es": "Entrada obligatoria"
+  },
+  "Einstellungen öffnen": {
+    "en": "Open settings",
+    "es": "Abrir configuración",
+    "fr": "Ouvrir les paramètres"
+  },
+  "Schichtvorschau": {
+    "en": "Layer preview",
+    "es": "Vista de capas",
+    "fr": "Aperçu des couches"
+  },
+  "Fläche": {
+    "en": "Face",
+    "es": "Cara",
+    "fr": "Face"
+  }
+}

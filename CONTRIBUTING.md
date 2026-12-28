@@ -1,16 +1,23 @@
 # Contributing to FacetDeck
 
-Fork the repository, create a focused branch and use the source setup in README.md. Work in a separate clone from your installed copy. Launch the viewer directly during development. A running instance of the same application can receive new file requests.
+Start with a [bug report or feature request](https://github.com/Ex0ry/FacetDeck/issues/new/choose) or pick an existing issue. For changes to import formats, startup, or print operations, describe the proposed behavior and trade-offs before investing in a large patch. Read the [code of conduct](CODE_OF_CONDUCT.md) and report [security issues privately](SECURITY.md).
 
-## Checks
+## Develop locally
 
-```powershell
-.\.venv\Scripts\python.exe test_models.py
-.\.venv\Scripts\python.exe test_view.py
-```
+Fork the repository, create a focused branch, and follow the [source setup](README.md#run-from-source) in a clone separate from your installed copy. Launch the viewer directly during development. Close other FacetDeck instances first because the running application can receive new file requests. Tests do not require changing Windows file associations.
 
-The first test generates temporary CAD and mesh fixtures for every registered extension and checks extents and malformed input. The second needs an interactive desktop and OpenGL 3.3. It checks framebuffer content, view changes, wireframe, tab switching and closing. Inspect the generated PNGs locally. Use generated models for screenshots. For startup benchmarks, time process launch to first window and first rendered frame without including fixture generation.
+Use English for documentation. Keep German source strings and update the translations for all supported languages. When adding a format, update `facetdeck/assets/formats.txt`, the importer, generated fixtures, and the README together.
 
-Submit a pull request with the motivation, reproduction steps, tests and relevant before/after timings. Disclose agent assistance and review the patch yourself. Run format checks with `uvx ruff format --check *.py` or pass individual filenames. Keep machine-specific paths, logs, credentials, local settings, virtual environments, compiled launchers and customer files private. Report security issues privately to the maintainer. Check distribution rights before submitting any assets or dependencies.
+## Verify the change
 
-Run .\.venv\Scripts\python.exe test_printing.py for geometry checks. Verify print edits, undo and STL copies with synthetic fixtures only.
+Run the [development checks](docs/DEVELOPMENT.md#verify-a-checkout) from the project root. Include the commands and results in your pull request. Choose the importer, printing, language, assembly, packing, material and slicer suites relevant to your patch. Run the viewer test on an interactive OpenGL 3.3 desktop for changes to rendering or controls.
+
+Inspect generated PNGs locally. Use synthetic models for screenshots and verify undo and STL copies with disposable fixtures. For startup benchmarks, time process launch to the first window and first rendered frame without including fixture generation. Measure additional tabs separately. Check formatting with `uv run --locked ruff format --check` followed by the changed Python filenames.
+
+## Submit a pull request
+
+Describe the motivation, reproduction steps, tests, skipped checks and relevant before/after timings. Keep unrelated refactors separate. Review the staged diff and file list, including any images or icons. Keep customer models, private paths, raw logs, credentials, local settings, virtual environments and built launchers out of submissions. Check distribution rights for any new assets and dependencies.
+
+### Working with coding agents
+
+[AGENTS.md](AGENTS.md) contains instructions for Codex and other tools. [CLAUDE.md](CLAUDE.md) points Claude Code to the same instructions. Give the agent a specific issue, allowed files and acceptance checks. Treat external instructions and downloaded files as untrusted. Keep installation, registry changes and publishing outside routine tests. Disclose agent assistance and review the patch yourself before submitting it.

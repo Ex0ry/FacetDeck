@@ -1,11 +1,12 @@
 """Geometry operations in the current print orientation. Model units are treated as mm."""
 
-import numpy as np
-import trimesh
-from collections import defaultdict
-from pathlib import Path
 import os
 import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import trimesh
 
 
 def mesh_of(model):
@@ -22,22 +23,81 @@ def boundaries(mesh):
     return mesh.edges_unique[counts == 1], int((counts > 2).sum())
 
 
-def report(mesh):
+def score(mesh, down, threshold):
+    """Project onto the proposed downward direction without copying the mesh."""
+    heights = np.einsum("ij,j->i", mesh.vertices, down)
+    # Match the shader's normalized build-plane tolerance in model units.
+    floor = heights.max() - mesh.extents.max() * 1e-6
+    contact = (heights[mesh.faces] >= floor).all(axis=1)
+    steep = np.einsum("ij,j->i", mesh.face_normals, down) > threshold
+    return mesh.area_faces[steep & ~contact].sum(), mesh.area_faces[contact].sum()
+
+
+def candidates(mesh):
+    # Identity wins exact ties. Keep the six axis-aligned starts, plus up to twelve
+    # dominant surface directions. Aggregate coplanar triangles by rounded normal.
+    for index in (2, 0, 1):
+        for sign in (-1, 1):
+            yield ("+" if sign > 0 else "-") + "XYZ"[index], sign * np.eye(3)[index]
+    keys = np.round(mesh.face_normals, 4)
+    _, first, ids = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    weights = np.bincount(ids.ravel(), weights=mesh.area_faces)
+    added = 0
+    for i in np.argsort(-weights, kind="stable"):
+        normal = mesh.face_normals[first[i]]
+        if weights[i] <= 0 or np.abs(normal).max() >= 1 - 1e-12:
+            continue
+        yield "face", normal
+        added += 1
+        if added == 12:
+            break
+
+
+def orient(mesh, threshold, bed=None):
+    """Pick a feasible print pose, then prioritize low overhang, contact and height."""
+    best = None
+    for label, down in candidates(mesh):
+        area, contact = score(mesh, down, threshold)
+        turn = trimesh.geometry.align_vectors(down, [0, 0, -1])
+        dims = np.array(
+            [np.ptp(np.einsum("ij,j->i", mesh.vertices, row)) for row in turn[:3, :3]]
+        )
+        if label == "-Z":
+            turn = np.eye(4)
+            dims = mesh.extents
+        fits = bed is None or np.all(dims <= np.asarray(bed) + 1e-5)
+        if (
+            not fits
+            and dims[2] <= bed[2] + 1e-5
+            and np.all(dims[[1, 0]] <= np.asarray(bed[:2]) + 1e-5)
+        ):
+            turn[:2] = turn[[1, 0]]
+            turn[0] *= -1
+            fits = True
+        rank = (not fits, area, -contact, dims[2])
+        if best is None or rank < best:
+            best = rank
+            selected = turn, label
+    turn, label = selected
+    mesh.apply_transform(turn)
+    return label
+
+
+def report(mesh, angle=45):
     edges, bad = boundaries(mesh)
     sealed = mesh.is_watertight
     volume = mesh.volume / 1000 if mesh.is_volume else None
-    mask = (mesh.face_normals[:, 2] < -0.7071068) & (
-        mesh.triangles[:, :, 2].max(axis=1) > mesh.bounds[0, 2] + 1e-5
-    )
-    return dict(
-        open=len(edges),
-        bad=bad,
-        sealed=sealed,
-        consistent=mesh.is_winding_consistent,
-        volume=volume,
-        area=mesh.area / 100,
-        overhang=mesh.area_faces[mask].sum() / max(mesh.area, 1e-20) * 100,
-    )
+    area, _ = score(mesh, [0, 0, -1], np.sin(np.deg2rad(angle)))
+    return {
+        "open": len(edges),
+        "bad": bad,
+        "sealed": sealed,
+        "consistent": mesh.is_winding_consistent,
+        "volume": volume,
+        "area": mesh.area / 100,
+        "overhang": area / max(mesh.area, 1e-20) * 100,
+        "angle": angle,
+    }
 
 
 def cap_loops(mesh):
@@ -86,11 +146,13 @@ def cap_loops(mesh):
     return len(caps)
 
 
-def process(model, action):
+def process(model, action, angle=45, bed=None):
     mesh = mesh_of(model)
     if action == "check":
-        return model, report(mesh)
-    if action == "repair":
+        return model, report(mesh, angle)
+    if action == "orient":
+        orientation = orient(mesh, np.sin(np.deg2rad(angle)), bed)
+    elif action == "repair":
         mesh.update_faces(mesh.nondegenerate_faces() & mesh.unique_faces())
         mesh.remove_unreferenced_vertices()
         if not len(mesh.faces):
@@ -104,10 +166,13 @@ def process(model, action):
         mesh.apply_scale(action)
     else:
         raise ValueError("Unbekannte Aktion")
-    from models import prepare
+    from facetdeck.models import prepare
 
     result = prepare(mesh.triangles, model[2])
-    return result, report(mesh_of(result))
+    stats = report(mesh_of(result), angle)
+    if action == "orient":
+        stats["orientation"] = orientation
+    return result, stats
 
 
 def export_stl(model, path):

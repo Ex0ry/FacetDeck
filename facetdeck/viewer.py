@@ -1,41 +1,46 @@
-import sys
 import os
-import traceback
+import sys
 import time
+import traceback
 from pathlib import Path
+
 from PySide6.QtCore import (
-    Qt,
-    QSettings,
-    QThread,
-    Signal,
-    QTimer,
+    QLocale,
     QLockFile,
+    QSettings,
     QStandardPaths,
+    Qt,
+    QThread,
+    QTimer,
+    Signal,
 )
-from PySide6.QtGui import QIcon, QSurfaceFormat, QShortcut, QKeySequence
+from PySide6.QtGui import QIcon, QKeySequence, QShortcut, QSurfaceFormat
+from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (
     QApplication,
-    QWidget,
-    QLabel,
-    QHBoxLayout,
-    QVBoxLayout,
-    QPushButton,
     QFileDialog,
+    QHBoxLayout,
+    QLabel,
     QMenu,
-    QStackedWidget,
     QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
 )
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-ROOT = Path(__file__).resolve().parent
+from facetdeck import i18n
+from facetdeck.i18n import number, tr
+
+ROOT = Path(__file__).resolve().parent / "assets"
 TYPES = (ROOT / "formats.txt").read_text().split()
-FILTER = "3D-Modelle (" + " ".join("*." + ext for ext in TYPES) + ")"
+PATTERNS = " ".join("*." + ext for ext in TYPES) + ")"
 SETTINGS = QSettings("FacetDeck", "Viewer")
 NAME = "FacetDeck-" + os.environ["USERNAME"]
 
 
 def error(*args):
-    with open(ROOT / "error.log", "a", encoding="utf8") as file:
+    with open(ROOT.parent.parent / "error.log", "a", encoding="utf8") as file:
         traceback.print_exception(*args, file=file)
     QMessageBox.critical(None, "FacetDeck", str(args[1]))
 
@@ -49,18 +54,18 @@ class Reader(QThread):
 
     def run(self):
         try:
-            from models import load
+            from facetdeck.models import load_parts
 
-            self.done.emit(self.path, load(Path(self.path)), "")
-        except Exception as exc:
+            self.done.emit(self.path, load_parts(Path(self.path)), "")
+        except Exception as exc:  # noqa: BLE001 - importer errors cross the Qt thread boundary
             self.done.emit(self.path, None, str(exc) or "Fehler beim Einlesen.")
 
 
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.resize(1280, 840)
-        self.setMinimumSize(790, 480)
+        self.resize(1340, 900)
+        self.setMinimumSize(850, 500)
         self.setAcceptDrops(True)
         self.setWindowTitle("FacetDeck")
         self.setWindowIcon(QIcon(str(ROOT / "FacetDeck.ico")))
@@ -107,6 +112,9 @@ class Window(QWidget):
         self.shaded.setChecked(True)
         self.wire = button("Drahtgitter", self.toggle)
         self.wire.setCheckable(True)
+        self.layers = button("Schichten", lambda: self.select_mode("layers"))
+        self.layers.setCheckable(True)
+        QShortcut(QKeySequence("L"), self, activated=self.layers.click)
         QShortcut(QKeySequence("W"), self, activated=self.wire.click)
         bar.addSpacing(12)
         button("\ue740", self.fullscreen, "F11", "icon").setToolTip("Vollbild   F11")
@@ -115,7 +123,7 @@ class Window(QWidget):
         self.print_mode.setChecked(True)
         self.more = button("•••", self.menu, None, "more")
         self.more.setToolTip("Weitere Optionen")
-        from tabs import ModelTabs
+        from facetdeck.tabs import ModelTabs
 
         self.tabs = ModelTabs()
         self.tabs.setExpanding(False)
@@ -131,7 +139,7 @@ class Window(QWidget):
         self.message.setAlignment(Qt.AlignCenter)
         self.message.setStyleSheet("font: 14pt 'Segoe UI';color:#b4cadb")
         self.stack.addWidget(self.message)
-        from inspector import Inspector
+        from facetdeck.inspector import Inspector
 
         self.panel = Inspector(self)
         self.panel.hide()
@@ -198,34 +206,61 @@ class Window(QWidget):
         hint = QLabel("Links drehen     ·     Rechts verschieben     ·     Rad zoomen")
         hint.setObjectName("caption")
         footer.addWidget(hint)
-        self.view = None
+        # Create the GL child before show(): adding the first GL widget later
+        # makes Qt recreate the native window underneath the loading screen.
+        from facetdeck.viewport import View
+
+        self.view = View()
+        self.stack.addWidget(self.view)
         self.active = None
         self.items = {}
         self.jobs = []
         self.reader = None
-        self.idle()
+        self.change_language(SETTINGS.value("language", "auto"), initial=True)
         for key, fn in [
             ("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex())),
             ("Ctrl+Tab", self.next_tab),
             ("F5", self.reload),
             ("Ctrl+S", self.save),
-            ("F11", self.fullscreen),
             ("Esc", self.showNormal),
             ("+", lambda: self.zoom(1.2)),
             ("-", lambda: self.zoom(1 / 1.2)),
         ]:
             QShortcut(QKeySequence(key), self, activated=fn)
 
+    def change_language(self, code, initial=False):
+        if code not in i18n.LANGUAGES:
+            code = "auto"
+        self.language = code
+        i18n.configure(QLocale.system().name().split("_")[0] if code == "auto" else code)
+        if not initial:
+            SETTINGS.setValue("language", code)
+        i18n.retranslate(self)
+        from facetdeck.tabs import Close
+
+        for close in self.tabs.findChildren(Close):
+            close.localize()
+        if not self.active:
+            self.idle()
+        elif "model" in self.items[self.active]:
+            self.update_info()
+            self.print_toggle()
+        else:
+            self.switch(self.tabs.currentIndex())
+
     def idle(self):
         self.stack.setCurrentWidget(self.welcome)
         self.controls.hide()
-        self.info.setText("Bereit")
+        self.info.setText(tr("Bereit"))
         self.tabs.hide()
         self.setWindowTitle("FacetDeck")
 
     def choose(self):
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "Modelle öffnen", SETTINGS.value("folder", ""), FILTER
+            self,
+            tr("Modelle öffnen"),
+            SETTINGS.value("folder", ""),
+            tr("3D-Modelle (") + PATTERNS,
         )
         for path in paths:
             self.open(path)
@@ -235,20 +270,49 @@ class Window(QWidget):
         for path in SETTINGS.value("recent", [], type=list):
             m.addAction(path.replace("&", "&&"), lambda p=path: self.open(p))
         if m.isEmpty():
-            m.addAction("Keine Dateien").setEnabled(False)
+            m.addAction(tr("Keine Dateien")).setEnabled(False)
         m.exec(self.recent.mapToGlobal(self.recent.rect().bottomLeft()))
         m.deleteLater()
 
     def menu(self):
         m = QMenu(self)
-        m.addAction("Neu laden     F5", self.reload)
-        m.addAction("Ansicht als PNG speichern     Strg+S", self.save)
-        m.addAction("Vollbild     F11", self.fullscreen)
+        languages = m.addMenu(tr("Sprache") + (" / Language" if i18n.language != "en" else ""))
+        for code, name in {"auto": tr("Systemsprache"), **i18n.LANGUAGES}.items():
+            action = languages.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(self.language == code)
+            action.triggered.connect(lambda checked=False, c=code: self.change_language(c))
+        m.addAction(tr("Standard-Apps …"), self.defaults)
+        m.addSeparator()
+        m.addAction(tr("Neu laden     F5"), self.reload)
+        m.addAction(tr("Ansicht als PNG speichern     Strg+S"), self.save)
+        m.addAction(tr("Vollbild     F11"), self.fullscreen)
         m.addAction(
-            "Tab schließen     Strg+W", lambda: self.close_tab(self.tabs.currentIndex())
+            tr("Tab schließen     Strg+W"), lambda: self.close_tab(self.tabs.currentIndex())
         )
         m.exec(self.more.mapToGlobal(self.more.rect().bottomRight()))
         m.deleteLater()
+
+    def defaults(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        url = "ms-settings:defaultapps"
+        if sys.platform == "win32":
+            import winreg
+
+            try:
+                with winreg.OpenKey(
+                    winreg.HKEY_CURRENT_USER, r"Software\RegisteredApplications"
+                ) as apps:
+                    if winreg.QueryValueEx(apps, "FacetDeck")[0]:
+                        url += "?registeredAppUser=FacetDeck"
+            except OSError:
+                pass
+        if not QDesktopServices.openUrl(QUrl(url)):
+            QMessageBox.warning(
+                self, "FacetDeck", tr("Windows-Einstellungen konnten nicht geöffnet werden.")
+            )
 
     def fullscreen(self):
         self.showNormal() if self.isFullScreen() else self.showFullScreen()
@@ -267,7 +331,9 @@ class Window(QWidget):
         e.acceptProposedAction()
 
     def open(self, path):
-        if self.isMinimized():
+        # Closing during a read hides the window until the worker stops.
+        # An Explorer request during that interval must cancel the deferred close.
+        if self.isMinimized() or not self.isVisible():
             self.showNormal()
         self.raise_()
         self.activateWindow()
@@ -291,6 +357,8 @@ class Window(QWidget):
     def close_tab(self, i):
         if i >= 0:
             path = self.tabs.tabData(i)
+            if self.panel.task and self.panel.task.item is self.items[path]:
+                return
             if not self.discard(path):
                 return
             del self.items[path]
@@ -298,9 +366,7 @@ class Window(QWidget):
 
     def next_tab(self):
         if self.tabs.count():
-            self.tabs.setCurrentIndex(
-                (self.tabs.currentIndex() + 1) % self.tabs.count()
-            )
+            self.tabs.setCurrentIndex((self.tabs.currentIndex() + 1) % self.tabs.count())
 
     def print_toggle(self):
         if self.print_mode.isChecked() and self.view and self.view.data is not None:
@@ -309,6 +375,7 @@ class Window(QWidget):
             self.panel.hide()
             if self.view:
                 self.view.heat = False
+                self.view.section = 1.0
                 self.view.update()
 
     def discard(self, path):
@@ -316,14 +383,20 @@ class Window(QWidget):
             not self.items[path].get("modified")
             or QMessageBox.question(
                 self,
-                "Vorschau verwerfen",
-                Path(path).name + " enthält Änderungen. Vorschau verwerfen?",
+                tr("Vorschau verwerfen"),
+                Path(path).name + tr(" enthält Änderungen. Vorschau verwerfen?"),
             )
             == QMessageBox.Yes
         )
 
     def reload(self):
-        if self.active and self.active not in self.jobs and self.discard(self.active):
+        if (
+            self.active
+            and not self.items[self.active].get("virtual")
+            and not (self.panel.task and self.panel.task.item is self.items[self.active])
+            and self.active not in self.jobs
+            and self.discard(self.active)
+        ):
             self.items[self.active] = {}
             self.switch(self.tabs.currentIndex())
 
@@ -341,6 +414,7 @@ class Window(QWidget):
         self.stack.setCurrentIndex(0)
         if self.view:
             self.view.data = None
+            self.view.face_colors = None
         if not self.active:
             self.idle()
             return
@@ -352,14 +426,14 @@ class Window(QWidget):
             self.display()
         elif "error" in item:
             self.message.setText(
-                "Modell konnte nicht geöffnet werden\n\n"
-                + item["error"][:350]
-                + "\n\nF5 zum erneuten Laden"
+                tr("Modell konnte nicht geöffnet werden\n\n")
+                + tr(item["error"])[:350]
+                + tr("\n\nF5 zum erneuten Laden")
             )
-            self.info.setText("Ladefehler")
+            self.info.setText(tr("Ladefehler"))
         else:
-            self.message.setText(Path(path).name + "\n\nModell wird geladen …")
-            self.info.setText("Lädt …")
+            self.message.setText(Path(path).name + tr("\n\nModell wird geladen …"))
+            self.info.setText(tr("Lädt …"))
             if path not in self.jobs:
                 self.jobs.append(path)
             self.start_next()
@@ -388,11 +462,12 @@ class Window(QWidget):
         if err:
             self.items[path]["error"] = err
         else:
-            self.items[path]["model"] = model
+            mesh, groups = model
+            self.items[path].update(model=mesh, groups=groups)
+            if len(groups) > 1:
+                self.items[path]["source_model"] = mesh
             recent = SETTINGS.value("recent", [], type=list)
-            SETTINGS.setValue(
-                "recent", ([path] + [p for p in recent if p != path])[:10]
-            )
+            SETTINGS.setValue("recent", ([path] + [p for p in recent if p != path])[:10])
             SETTINGS.setValue("folder", str(Path(path).parent))
             # Only the active tab needs GPU storage. Evict old CPU meshes over budget.
             total = 0
@@ -411,38 +486,58 @@ class Window(QWidget):
                         and not item.get("modified")
                         and (not self.panel.task or self.panel.task.item is not item)
                     ):
-                        del item["model"]
+                        for field in (
+                            "model",
+                            "source_model",
+                            "groups",
+                            "face_colors",
+                            "assembly",
+                        ):
+                            item.pop(field, None)
                         total -= cost
         if path == self.active:
             self.switch(self.tabs.currentIndex())
 
     def display(self):
-        if self.view is None:
-            from viewport import View
-
-            self.view = View()
-            self.stack.addWidget(self.view)
         item = self.items[self.active]
-        data, size, ext = item["model"]
+        data, _size, _ext = item["model"]
         self.view.data = data
+        if len(item.get("groups", [])) > 1 and "face_colors" not in item:
+            import numpy as np
+
+            from facetdeck.materials import state_for
+
+            item["face_colors"] = np.tile(
+                np.array(state_for(item)["colors"][0], dtype="f4"), (len(data), 1)
+            )
+        self.view.face_colors = item.get("face_colors")
+        self.view.layer_height = item.get("height", 0.2) if item.get("mode") == "layers" else 0
+        self.view.tint = item.get("tint", (0.82, 0.83, 0.86))
+        self.view.gloss = item.get("gloss", 0.35)
+        self.view.filament = item.get("filament", "PLA")
+        self.view.model_span = float(_size.max())
+        self.view.section = item.get("section", 100) / 100
+        self.view.angle = item.get("angle", 45)
+        self.view.floor = -float(_size[2] / _size.max()) / 2
         self.view.pending = True
         self.controls.show()
         self.print_toggle()
         self.stack.setCurrentWidget(self.view)
         if "camera" in item:
-            self.view.rot, self.view.zoom, self.view.pan, self.view.wire = item[
-                "camera"
-            ]
+            self.view.rot, self.view.zoom, self.view.pan, self.view.wire = item["camera"]
         else:
             self.view.wire = False
             self.view.home()
-        self.wire.setChecked(self.view.wire)
-        self.shaded.setChecked(not self.view.wire)
+        self.select_mode(item.get("mode", "solid"))
         self.view.update()
-        unit = "mm" if ext in ("step", "stp", "igs", "iges") else "Modelleinheiten"
-        dims = " × ".join(f"{n:.5g}".replace(".", ",") for n in size)
+        self.update_info()
+
+    def update_info(self):
+        data, size, ext = self.items[self.active]["model"]
+        unit = "mm" if ext in ("step", "stp", "igs", "iges") else tr("Modelleinheiten")
+        dims = " × ".join(number(n, ".5g") for n in size)
         self.info.setText(
-            f"{ext.upper()}    ·    {len(data):_} Dreiecke    ·    {dims} {unit}".replace(
+            f"{ext.upper()}    ·    {len(data):_} {tr('Dreiecke')}    ·    {dims} {unit}".replace(
                 "_", " "
             )
         )
@@ -456,14 +551,92 @@ class Window(QWidget):
             self.view.fit()
 
     def shade(self):
-        self.wire.setChecked(False)
-        self.toggle()
+        self.select_mode("solid")
 
     def toggle(self):
-        self.shaded.setChecked(not self.wire.isChecked())
-        if self.view:
-            self.view.wire = self.wire.isChecked()
+        self.select_mode("wire" if self.wire.isChecked() else "solid")
+
+    def select_mode(self, mode):
+        self.shaded.setChecked(mode == "solid")
+        self.wire.setChecked(mode == "wire")
+        self.layers.setChecked(mode == "layers")
+        if self.active and self.view and self.view.data is not None:
+            self.items[self.active]["mode"] = mode
+            self.view.wire = mode == "wire"
+            if mode == "layers" and not self.panel.height_input.isVisible():
+                self.print_mode.setChecked(True)
+                self.print_toggle()
+                self.panel.page(0)
+            self.panel.layer_controls()
             self.view.update()
+
+    def split_parts(self):
+        self.panel.launch("split")
+
+    def apply_parts(self, item=None):
+        from facetdeck.assembly import compose
+
+        if item is None:
+            item = self.items[self.active]
+        state = item["assembly"]
+        model, tints = compose(
+            item["source_model"],
+            item["groups"],
+            state["visible"],
+            state["offsets"],
+            state["colors"],
+        )
+        item["model"] = model
+        item["face_colors"] = tints
+        item.pop("stats", None)
+        if any(any(offset) for offset in state["offsets"]) or not all(state["visible"]):
+            item["modified"] = True
+        if self.items.get(self.active) is item:
+            self.view.face_colors = tints
+            self.view.data = model[0]
+            self.view.model_span = float(model[1].max())
+            self.view.floor = -float(model[1][2] / model[1].max()) / 2
+            self.view.pending = True
+            self.view.fit()
+            self.print_toggle()
+            self.update_info()
+            self.view.update()
+
+    def combine_tabs(self):
+        from facetdeck.packing import combine
+
+        loaded = [
+            (name, entry["model"]) for name, entry in self.items.items() if "model" in entry
+        ]
+        if len(loaded) < 2:
+            return
+        from uuid import uuid4
+
+        try:
+            model, groups = combine(
+                [m for _, m in loaded], [Path(name).stem for name, _ in loaded]
+            )
+        except ValueError as exc:
+            QMessageBox.warning(self, "FacetDeck", tr(str(exc)))
+            return
+        token = str(Path(self.active).parent / ("FacetDeck-" + uuid4().hex + ".stl"))
+        self.items[token] = {
+            "model": model,
+            "source_model": model,
+            "groups": groups,
+            "virtual": True,
+            "used": time.monotonic(),
+            "modified": True,
+        }
+        self.tabs.blockSignals(True)
+        i = self.tabs.addTab(tr("Druckbett") + ".stl")
+        self.tabs.setTabData(i, token)
+        self.tabs.setCurrentIndex(i)
+        self.tabs.blockSignals(False)
+        self.switch(i)
+        self.print_mode.setChecked(True)
+        self.print_toggle()
+        self.panel.page(1)
 
     def zoom(self, factor):
         if self.view:
@@ -473,13 +646,13 @@ class Window(QWidget):
         if self.view and self.view.data is not None:
             dest, _ = QFileDialog.getSaveFileName(
                 self,
-                "Ansicht speichern",
+                tr("Ansicht speichern"),
                 str(Path(self.active).with_suffix(".png")),
                 "PNG (*.png)",
             )
             if dest and not self.view.grabFramebuffer().save(dest, "PNG"):
                 QMessageBox.warning(
-                    self, "FacetDeck", "PNG konnte nicht gespeichert werden."
+                    self, "FacetDeck", tr("PNG konnte nicht gespeichert werden.")
                 )
 
     def closeEvent(self, event):
@@ -496,30 +669,33 @@ class Window(QWidget):
 
 
 def main():
-    app = QApplication(sys.argv[:1])
-    sys.excepthook = error
-    path = sys.argv[1] if len(sys.argv) > 1 else ""
-    lock = QLockFile(
-        QStandardPaths.writableLocation(QStandardPaths.TempLocation)
-        + "/"
-        + NAME
-        + ".lock"
-    )
-    if not lock.tryLock(0):
-        client = QLocalSocket()
-        client.connectToServer(NAME)
-        if client.waitForConnected(1500):
-            client.write((path + "\n").encode())
-            client.waitForBytesWritten(1000)
-            return
-        if not lock.tryLock(1000):
-            raise RuntimeError("Das laufende Fenster reagiert nicht.")
     fmt = QSurfaceFormat()
     fmt.setVersion(3, 3)
     fmt.setProfile(QSurfaceFormat.CoreProfile)
     fmt.setDepthBufferSize(24)
     fmt.setSamples(4)
     QSurfaceFormat.setDefaultFormat(fmt)
+    app = QApplication(sys.argv[:1])
+    sys.excepthook = error
+    path = sys.argv[1] if len(sys.argv) > 1 else ""
+    lock = QLockFile(
+        QStandardPaths.writableLocation(QStandardPaths.TempLocation) + "/" + NAME + ".lock"
+    )
+    primary = lock.tryLock(0)
+    if not primary:
+        client = QLocalSocket()
+        client.connectToServer(NAME)
+        if client.waitForConnected(1500):
+            client.write((path + "\n").encode())
+            client.flush()
+            if (client.bytesAvailable() or client.waitForReadyRead(3000)) and bytes(
+                client.readAll()
+            ).startswith(b"OK"):
+                return
+            client.abort()
+        # A previous window may have closed between connection and delivery.
+        # Keep this window as an independent viewer if the first one is stuck.
+        primary = lock.tryLock(500)
     win = Window()
     server = QLocalServer()
     server.setSocketOptions(QLocalServer.UserAccessOption)
@@ -527,12 +703,19 @@ def main():
     def accept():
         while server.hasPendingConnections():
             socket = server.nextPendingConnection()
-            if socket.bytesAvailable() or socket.waitForReadyRead(1000):
-                win.open(bytes(socket.readAll()).decode().strip())
-            socket.deleteLater()
+
+            def receive(peer=socket):
+                if peer.canReadLine():
+                    win.open(bytes(peer.readLine()).decode().rstrip("\r\n"))
+                    peer.write(b"OK")
+                    peer.disconnectFromServer()
+
+            socket.disconnected.connect(socket.deleteLater)
+            socket.readyRead.connect(receive)
+            receive()
 
     server.newConnection.connect(accept)
-    if not server.listen(NAME):
+    if primary and not server.listen(NAME):
         raise RuntimeError(server.errorString())
     win.show()
     QTimer.singleShot(0, lambda: win.open(path))

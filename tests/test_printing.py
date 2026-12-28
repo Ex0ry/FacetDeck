@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-from models import load, prepare
-from printing import export_stl, process
+from facetdeck.models import load, prepare
+from facetdeck.printing import export_stl, process
 
 
 def check_repair(shape, missing_edges):
@@ -39,15 +39,51 @@ def main():
     raised = trimesh.creation.box(extents=[10, 10, 10])
     raised.apply_translation([20, 0, 15])
     pair = prepare(
-        np.concatenate(
-            [trimesh.creation.box(extents=[10] * 3).triangles, raised.triangles]
-        ),
+        np.concatenate([trimesh.creation.box(extents=[10] * 3).triangles, raised.triangles]),
         "stl",
     )
     _, stats = process(pair, "check")
     np.testing.assert_allclose(stats["overhang"], 100 / 12, rtol=1e-5)
 
     block = prepare(trimesh.creation.box(extents=[10, 20, 30]).triangles, "obj")
+    # Standing on the largest face breaks a zero-overhang tie. A second run is stable.
+    flat, stats = process(block, "orient")
+    assert stats["orientation"] in ("-X", "+X")
+    np.testing.assert_allclose(flat[1], [30, 20, 10], rtol=1e-5)
+    np.testing.assert_allclose(stats["volume"], 6, rtol=1e-5)
+    _, stats = process(flat, "orient")
+    assert stats["orientation"] == "-Z"
+
+    # A tilted box has one downward face 60 degrees from horizontal and one at 30.
+    # A narrow bed prevents the widest face from lying flat. One XY turn fits.
+    upright, stats = process(block, "orient", bed=[20, 10, 30])
+    np.testing.assert_allclose(upright[1], [20, 10, 30], atol=1e-5)
+    np.testing.assert_allclose(stats["volume"], 6, rtol=1e-5)
+
+    # A compound rotation leaves no axis-aligned base. Recover the largest flat face.
+    skewed = trimesh.creation.box(extents=[10, 20, 30])
+    skewed.apply_transform(trimesh.transformations.euler_matrix(0.39, 0.64, 0.22))
+    source = prepare(skewed.triangles, "stl")
+    level, stats = process(source, "orient", 35)
+    assert stats["orientation"] == "face" and stats["angle"] == 35
+    np.testing.assert_allclose(level[1][2], 10, atol=1e-4)
+    np.testing.assert_allclose(stats["volume"], 6, rtol=1e-5)
+    assert stats["overhang"] == 0
+
+    tilted = trimesh.creation.box()
+    tilted.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 6, [1, 0, 0]))
+    slope = prepare(tilted.triangles, "stl")
+    for angle, faces in [(20, 2), (45, 1), (70, 0)]:
+        _, stats = process(slope, "check", angle)
+        assert stats["angle"] == angle
+        np.testing.assert_allclose(stats["overhang"], 100 * faces / 6, rtol=1e-5)
+
+    # Both pieces can touch the bottom plane after a quarter turn.
+    placed, stats = process(pair, "orient", 35)
+    assert stats["overhang"] == 0 and stats["angle"] == 35
+    np.testing.assert_allclose(stats["volume"], 2, rtol=1e-5)
+    np.testing.assert_allclose(placed[1][2], 10, rtol=1e-5)
+
     for axis, dims in [("X", [10, 30, 20]), ("Y", [30, 20, 10]), ("Z", [20, 10, 30])]:
         rotated, stats = process(block, axis)
         np.testing.assert_allclose(rotated[1], dims, rtol=1e-5)

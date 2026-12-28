@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to model viewing or print preparation.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your current workflow, the file format and where you get stuck. Leave out private models and local paths.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should change?
+      description: Give an example of how you would know the feature works.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: Mention any effects on loading time or memory that matter to your workflow.

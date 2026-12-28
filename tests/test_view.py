@@ -1,19 +1,22 @@
 import time
 
 start = time.perf_counter()
-from viewer import QApplication, Window, QSurfaceFormat, QTimer, ROOT, SETTINGS
-import trimesh
 import tempfile
 from pathlib import Path
+
 import numpy as np
+import trimesh
+
+from facetdeck.viewer import QApplication, QSurfaceFormat, QTimer, Window
 
 
 def measure():
     print(round((time.perf_counter() - start) * 1000), win.info.text(), flush=True)
+    assert int(win.winId()) == handle
     view = win.view
     image = view.grabFramebuffer()
     assert not image.isNull()
-    win.grab().save(str(ROOT / "check.png"))
+    win.grab().save(str(folder / "check.png"))
     colors = np.frombuffer(image.bits(), dtype="u1").reshape(-1, 4)
     assert np.ptp(colors[:, 1]) > 60
     if win.tabs.count() == 1:
@@ -41,8 +44,25 @@ def measure():
             time.sleep(0.01)
         assert win.items[win.active]["stats"]["sealed"]
         app.processEvents()
-        assert "Volumen" in panel.report.text()
-        win.grab().save(str(ROOT / "preview.png"))
+        assert "cm³" in panel.volume.text()
+        win.grab().save(str(folder / "preview.png"))
+        camera = win.view.rot
+        for code, volume in (
+            ("en", "Volume"),
+            ("fr", "Volume"),
+            ("es", "Volumen"),
+            ("de", "Volumen"),
+        ):
+            win.change_language(code)
+            app.processEvents()
+            assert volume in [label.text() for label in panel.findChildren(viewer.QLabel)]
+            assert panel.overhang.text().endswith("%")
+            assert panel.overhang.width() >= panel.overhang.fontMetrics().horizontalAdvance(
+                panel.overhang.text()
+            )
+            assert win.view.rot == camera
+            assert win.tabs.count() == 2
+            assert win.view.data is win.items[win.active]["model"][0]
         panel.launch("X")
         while panel.task:
             app.processEvents()
@@ -50,6 +70,9 @@ def measure():
         assert win.items[win.active]["modified"]
         panel.undo.click()
         assert not win.items[win.active]["modified"]
+        win.hide()
+        win.open(win.active)
+        assert win.isVisible() and win.tabs.count() == 2
         win.close_tab(0)
         win.close_tab(0)
         win.resize(810, 560)
@@ -61,7 +84,7 @@ def measure():
             win.items[str(idx)] = {}
         win.tabs.setCurrentIndex(11)
         app.processEvents()
-        win.tabs.grab().save(str(ROOT / "overflow.png"))
+        win.tabs.grab().save(str(folder / "overflow.png"))
         from PySide6.QtWidgets import QTabBar
 
         win.tabs.blockSignals(False)
@@ -90,11 +113,9 @@ with tempfile.TemporaryDirectory() as tmp:
         folder / "Ring.stl"
     )
     trimesh.creation.icosphere(subdivisions=6).export(folder / "Rad.stl")
-    import viewer
+    from facetdeck import viewer
 
-    viewer.SETTINGS = viewer.QSettings(
-        str(folder / "test.ini"), viewer.QSettings.IniFormat
-    )
+    viewer.SETTINGS = viewer.QSettings(str(folder / "test.ini"), viewer.QSettings.IniFormat)
     app = QApplication([])
     fmt = QSurfaceFormat()
     fmt.setVersion(3, 3)
@@ -102,10 +123,20 @@ with tempfile.TemporaryDirectory() as tmp:
     fmt.setDepthBufferSize(24)
     fmt.setSamples(4)
     QSurfaceFormat.setDefaultFormat(fmt)
+    viewer.SETTINGS.setValue("language", "de")
     win = Window()
     win.show()
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    app.processEvents()
+    QTest.keyClick(win, Qt.Key_F11)
+    assert win.isFullScreen()
+    QTest.keyClick(win, Qt.Key_F11)
+    assert not win.isFullScreen()
+    handle = int(win.winId())
     print("Window (ms)", round((time.perf_counter() - start) * 1000), flush=True)
-    win.grab().save(str(ROOT / "empty.png"))
+    win.grab().save(str(folder / "empty.png"))
     win.open(str(folder / "Ring.stl"))
     QTimer.singleShot(30, ready)
     QTimer.singleShot(12000, app.quit)

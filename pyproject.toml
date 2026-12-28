@@ -1,0 +1,38 @@
+[project]
+name = "facetdeck"
+version = "0.1.0"
+description = "Local Windows CAD and mesh viewer with 3D print inspection"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+dependencies = [
+    "cadquery-ocp-novtk==7.9.3.1.1",
+    "cadquery-ocp-proxy==7.9.3.1.1",
+    "defusedxml==0.7.1",
+    "lxml==6.2.1",
+    "mapbox-earcut==2.1.0",
+    "networkx==3.7",
+    "numpy==2.5.5",
+    "pillow==13.0.0",
+    "pyopengl==4.0.0",
+    "pyside6-essentials==6.12.1",
+    "scipy==1.18.1",
+    "shiboken6==6.12.1",
+    "trimesh==5.2.6",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[dependency-groups]
+dev = ["ruff==0.17.8"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 96
+extend-exclude = ["dist", "work", "examples"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_workbench.py" = ["E402", "B011"]
+"tests/test_view.py" = ["E402"]
+"tests/test_languages.py" = ["E402"]

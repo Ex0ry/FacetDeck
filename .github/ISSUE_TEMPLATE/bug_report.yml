@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible problem with the viewer or print tools.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow [SECURITY.md](https://github.com/Ex0ry/FacetDeck/blob/main/SECURITY.md).
+        Use generated models. Omit private paths, raw logs, registry exports and personal data.
+  - type: input
+    id: version
+    attributes:
+      label: FacetDeck version or commit
+      placeholder: "Commit hash or version, if known"
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version and graphics hardware
+      description: Include display scaling and GPU driver version for rendering issues.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model format and approximate size
+      placeholder: "Binary STL, 20 MB, 400,000 triangles"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include how you opened the model, the selected language and any print edits.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include a redacted error message or screenshot if helpful.
+    validations:
+      required: true

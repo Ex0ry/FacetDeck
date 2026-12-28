@@ -1,18 +1,50 @@
-name: Model imports
-on: [push, pull_request]
+name: Windows checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
 permissions:
   contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  imports:
-    runs-on: windows-latest
+  verify:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: windows-2022
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - run: python -m compileall -q viewer.py viewport.py models.py
-      - run: python test_models.py
-      - run: python test_printing.py
+          version: '0.11.7'
+          enable-cache: false
+          cache-python: false
+          github-token: ''
+      - name: Install locked Windows wheels
+        run: uv sync --locked --no-build --python 3.12.13 --managed-python
+      - name: Check source
+        run: |
+          uv run --locked ruff check facetdeck tests tools
+          if ($LASTEXITCODE) {throw 'Ruff lint failed'}
+          uv run --locked ruff format --check facetdeck tests tools
+          if ($LASTEXITCODE) {throw "Ruff format failed"}
+      - name: Check language and geometry fixtures
+        run: |
+          foreach ($suite in 'languages', 'models', 'printing', 'assembly', 'packing', 'materials', 'slicers') {
+            uv run --locked -m "tests.test_$suite"
+            if ($LASTEXITCODE) { throw "Failed: $suite" }
+          }
+      - name: Compile launcher without changing Windows defaults
+        shell: powershell
+        run: .\windows\install.ps1 -SkipRegistration
+      - name: Build allowlisted Windows package
+        shell: powershell
+        run: .\tools\package.ps1

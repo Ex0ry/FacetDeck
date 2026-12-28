@@ -1,5 +1,6 @@
-param([switch]$Apply)
+﻿param([switch]$Apply)
 $ErrorActionPreference='Stop'
+if (-not ("FileTypes" -as [type])) {
 Add-Type -TypeDefinition @"
 using System.Runtime.InteropServices;
 using System.Text;
@@ -15,7 +16,9 @@ public static class FileTypes {
     }
 }
 "@
-$exts=(Get-Content "$PSScriptRoot\formats.txt").Trim().Split(' ')
+}
+$root = Split-Path -Parent $PSScriptRoot
+$exts=(Get-Content "$PSScriptRoot\..\facetdeck\assets\formats.txt").Trim().Split(' ')
 if ($Apply) {
     foreach ($ext in $exts) {
         $key="HKCU:\Software\Classes\.$ext"
@@ -23,9 +26,9 @@ if ($Apply) {
         if (!(Test-Path $key)) { New-Item $key | Out-Null }
         Set-Item $key -Value "FacetDeck.$ext"
     }
-    [FileTypes]::SHChangeNotify(0x8000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
 }
+[FileTypes]::SHChangeNotify(0x8000000,0,[IntPtr]::Zero,[IntPtr]::Zero)
 foreach($ext in $exts) {
     $target=[FileTypes]::Executable(".$ext")
-    [pscustomobject]@{Extension=$ext;Active=($target -eq "$PSScriptRoot\FacetDeck.exe");Handler=$target}
+    [pscustomobject]@{Extension=$ext;Active=($target -eq "$root\FacetDeck.exe");Handler=$target}
 }

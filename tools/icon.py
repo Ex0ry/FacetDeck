@@ -1,5 +1,7 @@
 """FacetDeck's offset layer mark. Draw in high resolution for small taskbar sizes."""
 
+from pathlib import Path
+
 from PIL import Image, ImageDraw
 
 scale = 4
@@ -27,5 +29,6 @@ for x, y, w, h, depth, tone, side in [
 symbol = symbol.rotate(22, resample=Image.Resampling.BICUBIC)
 symbol = symbol.resize((256, 256), Image.Resampling.LANCZOS)
 symbol.save(
-    "FacetDeck.ico", sizes=[(s, s) for s in [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]]
+    Path(__file__).resolve().parents[1] / "facetdeck" / "assets" / "FacetDeck.ico",
+    sizes=[(s, s) for s in [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]],
 )

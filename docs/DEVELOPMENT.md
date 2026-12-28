@@ -1,0 +1,54 @@
+# Developing FacetDeck on Windows
+
+Follow the [source setup](../README.md#run-from-source) in a separate clone. Use Windows x64, Python 3.12 and an interactive desktop with OpenGL 3.3 for rendering checks. Close other instances before manually opening files. FacetDeck forwards file requests to the running window.
+
+## Project map
+
+| Path | Responsibility |
+| --- | --- |
+| `facetdeck/viewer.py`, `facetdeck/tabs.py` | Qt window, local single-instance socket, tab cameras, import queue and mesh cache |
+| `facetdeck/models.py`, `facetdeck/assets/formats.txt` | CAD tessellation, scene transforms, mesh loading and registered extensions |
+| `facetdeck/viewport.py` | OpenGL buffers, shading, overlays and camera input |
+| `facetdeck/inspector.py`, `facetdeck/printing.py` | Inspection controls, background mesh operations, orientation and STL copies |
+| `facetdeck/assembly.py`, `facetdeck/packing.py`, `facetdeck/materials.py` | Part transforms, print-bed layout and filament appearance |
+| `facetdeck/slicers.py` | Local slicer discovery and process arguments |
+| `facetdeck/i18n.py`, `facetdeck/assets/translations.json` | German source text, English, Spanish and French translations and locale formatting |
+| `windows/`, `tools/` | Online setup, launcher, file associations, icon generation and release packaging |
+| `tests/`, `docs/images/` | Generated-fixture tests and reviewed public images |
+
+## Verify a checkout
+
+Run from the root after `uv sync --locked`. The rendering test opens a window and writes PNGs. Use a disposable checkout for visual tests and inspect generated images before staging.
+
+```powershell
+uv run --locked ruff check facetdeck tests tools
+uv run --locked ruff format --check facetdeck tests tools
+uv run --locked -m tests.test_languages
+uv run --locked -m tests.test_models
+uv run --locked -m tests.test_printing
+uv run --locked -m tests.test_slicers
+uv run --locked -m tests.test_materials
+uv run --locked -m tests.test_assembly
+uv run --locked -m tests.test_packing
+uv run --locked -m tests.test_view
+```
+
+Use a synthetic file with a known size. Check its dimensions before and after import, then rotate it, switch tabs and return. Confirm the camera and edited geometry survive the switch. Try changing language with the inspector open. Verify the language persists after restart and that localized labels leave model paths untouched.
+
+For print work, inspect the overhang overlay with consistent normals. The fit estimate uses a rectangular bed and current model extents. Packing uses bounding rectangles, so a failed placement can still have a valid arrangement. Orientation searches a finite set of directions. Neither check simulates support, infill, adhesion or toolpaths. Repair attempts to triangulate simple planar boundary loops of up to 4096 vertices. Review intentional openings after repair. STL export shifts the lowest point to Z=0. Reimport a disposable copy to verify dimensions and placement. Keep source geometry separate.
+
+## Startup and rendering
+
+The viewer queues imports in the background. Binary STL uses packed NumPy records. CAD bindings and heavier mesh libraries load on demand. Keep OpenGL calls on the GUI thread. Rotation should reuse the current vertex buffer and the viewport should remain idle between interactions. The 512 MiB mesh cache can evict inactive, unmodified meshes for later reloading. Each tab retains up to four undo steps, subject to the 256 MiB history target. The recent menu stores up to ten local paths in per-user Qt settings. The active mesh, undo history and importer allocations also consume memory.
+
+Measure launch to first window, launch to first rendered model and opening an additional tab separately. Record driver, file type and triangle count. Exclude fixture generation from startup measurements.
+
+## Windows integration
+
+Run these commands from a permanent checkout only when you intend to change the current user's installation. A normal development launch requires no registration.
+
+- `pwsh -File windows/install.ps1 -Defaults` builds the launcher, registers the viewer and opens Windows Default Apps.
+- `pwsh -File windows/associations.ps1` checks effective file handlers. Its optional `-Apply` switch sets per-user class defaults for all registered formats. An explicit Windows user choice takes precedence.
+- Choose replacement defaults before running `pwsh -File windows/install.ps1 -Uninstall` to remove registration and shortcuts. Remove the installation folder separately after verifying that it contains no files you want to keep.
+
+Use `pwsh -File tools/package.ps1` for a local ZIP. Check the allowlist when adding modules and assets. Validate the extracted package in a clean Windows environment, including opening files from Explorer, before shipping. Follow the [contribution guide](../CONTRIBUTING.md) for review and privacy checks.
