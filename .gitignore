@@ -32,8 +32,11 @@
 !/tools/smoke.py
 !/windows/
 !/windows/*.ps1
+!/windows/FacetDeck.iss
 !/windows/Launcher.cs
 !/docs/
 !/docs/*.md
 !/docs/images/
 !/docs/images/preview.png
+
+!/tools/wizard.ps1

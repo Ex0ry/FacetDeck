@@ -1,6 +1,7 @@
 """Check the live language switch without changing real user settings or opening Settings."""
 
 import os
+import re
 import tempfile
 from pathlib import Path
 from string import Formatter
@@ -19,6 +20,11 @@ def fields(text):
 
 
 def main():
+    root = Path(__file__).resolve().parents[1]
+    for document in [*root.glob("*.md"), *root.glob("docs/*.md")]:
+        content = document.read_text(encoding="utf-8")
+        assert not re.search(r"[\xc2\xc3\ufffd]|\xe2\u20ac", content), document.name
+
     for source, values in i18n.CATALOG.items():
         assert values.keys() == i18n.LANGUAGES.keys() - {"de"}, source
         for translation in values.values():

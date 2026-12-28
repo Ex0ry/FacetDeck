@@ -1,4 +1,4 @@
-# FacetDeck Â· STEP and STL viewer for Windows
+# FacetDeck · STEP and STL viewer for Windows
 
 [![Windows checks](https://github.com/Ex0ry/FacetDeck/actions/workflows/tests.yml/badge.svg)](https://github.com/Ex0ry/FacetDeck/actions/workflows/tests.yml)
 [![Latest release](https://img.shields.io/github/v/release/Ex0ry/FacetDeck)](https://github.com/Ex0ry/FacetDeck/releases/latest)
@@ -6,7 +6,7 @@
 
 FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle meshes in separate tabs, check whether a model fits your print bed, and send an STL copy to your slicer. Models stay on your PC. Viewing and print preparation require no account or cloud service.
 
-[Download the Windows x64 ZIP from the latest release](https://github.com/Ex0ry/FacetDeck/releases/latest)
+[Download FacetDeck Setup for Windows x64](https://github.com/Ex0ry/FacetDeck/releases/latest/download/FacetDeck-Setup-x64.exe)
 
 ![FacetDeck model viewport, file tabs and 3D print inspector](docs/images/preview.png)
 
@@ -19,11 +19,13 @@ FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle mesh
 
 ## Install on Windows
 
-1. Download the **FacetDeck Windows x64 ZIP** under **Assets**. Extract the entire archive to a short, permanent folder you can write to, such as `D:\Apps\FacetDeck`.
-2. Run **Setup.cmd** from the extracted folder. The online setup downloads uv, installs managed Python 3.12.13 locally, creates a project environment and builds the Windows launcher.
-3. Open **FacetDeck.exe**. In Windows **Settings â†’ Apps â†’ Default apps â†’ FacetDeck**, choose the extensions you want to open by double-click. You can reopen this page from **â€¢â€¢â€¢ â†’ Default apps**.
+1. Download **FacetDeck-Setup-x64.exe** and close any running copy of FacetDeck.
+2. Choose a folder and optional desktop shortcut. Setup downloads the locked runtime and dependencies for your Windows account. Allow a few minutes on the first install.
+3. Open **FacetDeck** from Start. Choose **Default apps** in the menu to select your file types in Windows.
 
-The launcher is unsigned. If your organization restricts scripts or unsigned apps, ask your administrator before installing. The viewer requires an OpenGL 3.3 capable driver.
+Run the wizard again in the same folder to upgrade. To uninstall, open **Settings → Apps → Installed apps → FacetDeck**. If you previously used the ZIP, close the old viewer before installing and keep any personal files when retiring its folder.
+
+Setup and the launcher are unsigned. You need internet access during setup and an OpenGL 3.3 capable driver. The ZIP is also available for manual installation. Extract it to a permanent writable folder and run **Setup.cmd**.
 
 ## Supported file formats
 
@@ -36,7 +38,7 @@ Keep companion files next to the model. The viewer focuses on surfaces. It omits
 
 ## Inspect a model
 
-Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **â€¢â€¢â€¢ â†’ Language** to follow the system or select English, Deutsch, EspaÃ±ol or FranÃ§ais. On a German installation, look for **Sprache / Language**.
+Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
 
 - **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
 - **Check printability.** Open the 3D print panel to compare dimensions with your bed, count open and overused edges, inspect volume and highlight overhangs at an adjustable angle.

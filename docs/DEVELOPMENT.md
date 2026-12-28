@@ -52,3 +52,7 @@ Run these commands from a permanent checkout only when you intend to change the 
 - Choose replacement defaults before running `pwsh -File windows/install.ps1 -Uninstall` to remove registration and shortcuts. Remove the installation folder separately after verifying that it contains no files you want to keep.
 
 Use `pwsh -File tools/package.ps1` for a local ZIP. Check the allowlist when adding modules and assets. Validate the extracted package in a clean Windows environment, including opening files from Explorer, before shipping. Follow the [contribution guide](../CONTRIBUTING.md) for review and privacy checks.
+
+## Windows wizard
+
+Install Inno Setup 6 and run `./tools/wizard.ps1 -Archive ./dist/FacetDeck-<version>-windows-x64.zip` after packaging. The wizard uses the ZIP allowlist. Check a fresh install, an upgrade in place, the default app page and removal under Installed apps. Use a disposable account for uninstall tests. The installer stores its online dependency log locally. Keep it private.

@@ -1,5 +1,7 @@
-﻿param([switch]$Uninstall, [switch]$Defaults, [switch]$SkipRegistration)
+﻿param([switch]$Uninstall, [switch]$Defaults, [switch]$SkipRegistration, [switch]$Wizard)
 $ErrorActionPreference = 'Stop'
+# Native Windows PowerShell may inherit PowerShell 7 module paths.
+$env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 $exe = Join-Path $root 'FacetDeck.exe'
@@ -15,6 +17,8 @@ function Register($path, $value) {
 }
 if ($SkipRegistration -and ($Defaults -or $Uninstall)) {throw 'Incompatible registration options'}
 if ($Uninstall) {
+    $handler = "$classes\Applications\FacetDeck.exe\shell\open\command"
+    if ($Wizard -and (!(Test-Path $handler) -or (Get-Item $handler).GetValue('') -ne ('"' + $exe + '" "%1"'))) { return }
     Remove-ItemProperty $apps FacetDeck -ErrorAction SilentlyContinue
     foreach ($ext in $types) {
         $entry = "$classes\.$ext"
@@ -26,15 +30,17 @@ if ($Uninstall) {
         Remove-Item "$classes\FacetDeck.$ext" -Recurse -Force -ErrorAction SilentlyContinue
     }
     Remove-Item "HKCU:\$cap","$classes\Applications\FacetDeck.exe" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $menu,$desktop -ErrorAction SilentlyContinue
+    if (!$Wizard) { Remove-Item -LiteralPath $menu,$desktop -ErrorAction SilentlyContinue }
     & "$PSScriptRoot\associations.ps1" | Out-Null
     return
 }
 if (!(Test-Path .\.venv\Scripts\pythonw.exe)) {
     throw 'Missing runtime. Run Setup.cmd or uv sync --locked first.'
 }
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:facetdeck\assets\FacetDeck.ico /out:FacetDeck.exe windows\Launcher.cs
-if ($LASTEXITCODE) {throw 'Launcher'}
+if (!$Wizard) {
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:facetdeck\assets\FacetDeck.ico /out:FacetDeck.exe windows\Launcher.cs
+    if ($LASTEXITCODE) {throw 'Launcher'}
+} elseif (!(Test-Path $exe)) { throw 'Missing launcher' }
 if ($SkipRegistration) {return}
 # A new artwork version must have a distinct Shell cache key.
 $digest = (Get-FileHash -LiteralPath .\facetdeck\assets\FacetDeck.ico -Algorithm SHA256).Hash.Substring(0,16)
@@ -59,6 +65,10 @@ foreach ($ext in $types) {
 }
 if (!(Test-Path $apps)) { New-Item $apps | Out-Null }
 Set-ItemProperty $apps FacetDeck $cap
+if ($Wizard) {
+    & "$PSScriptRoot\associations.ps1" | Out-Null
+    return
+}
 $shell = New-Object -ComObject WScript.Shell
 foreach ($link in @($menu,$desktop)) {
     $shortcut = $shell.CreateShortcut($link)

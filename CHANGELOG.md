@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Install with the Windows setup wizard in English or German. Choose a destination and optional desktop shortcut. Remove the app from Windows Settings.
+- Fixed broken characters in the GitHub guide.
+
 ## 0.1.0
 
 First public Windows x64 preview. Setup is online, per user and unsigned.

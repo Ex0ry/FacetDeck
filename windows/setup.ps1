@@ -1,11 +1,20 @@
 ﻿# Windows x64 online installation in the extracted folder.
-param([switch]$SkipRegistration)
+param([switch]$SkipRegistration, [string]$Destination)
 $ErrorActionPreference = 'Stop'
+# Native Windows PowerShell may inherit PowerShell 7 module paths.
+$env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 if (![Environment]::Is64BitProcess -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
     throw 'Use 64-bit PowerShell on x64 Windows.'
 }
+if ($Destination) {
+    Start-Transcript -Path (Join-Path $env:LOCALAPPDATA 'FacetDeck-setup.log') -Force | Out-Null
+}
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
+if ($Destination) {
+    Set-Location -LiteralPath $PSScriptRoot
+    $root = [IO.Directory]::CreateDirectory($Destination).FullName
+}
 $runtime = Join-Path $root '.runtime'
 $python = Join-Path $root '.venv\Scripts\python.exe'
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $runtime 'python'
@@ -51,7 +60,9 @@ try {
     if ($LASTEXITCODE) {throw 'Dependency installation failed.'}
     & $python -E -s -c 'import OCP, PySide6.QtWidgets, OpenGL, numpy, trimesh, scipy, mapbox_earcut'
     if ($LASTEXITCODE) {throw 'Runtime check failed.'}
-    if ($SkipRegistration) {
+    if ($Destination) {
+        Stop-Transcript | Out-Null
+    } elseif ($SkipRegistration) {
         & .\windows\install.ps1 -SkipRegistration
     } else {
         & .\windows\install.ps1 -Defaults
