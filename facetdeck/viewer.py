@@ -14,7 +14,7 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QIcon, QKeySequence, QShortcut, QSurfaceFormat
+from PySide6.QtGui import QIcon, QSurfaceFormat
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (
     QApplication,
@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from facetdeck import i18n
 from facetdeck.i18n import number, tr
+from facetdeck.shortcuts import Shortcuts
 
 ROOT = Path(__file__).resolve().parent / "assets"
 TYPES = (ROOT / "formats.txt").read_text().split()
@@ -98,15 +99,16 @@ class Window(QWidget):
         bar.addWidget(brand)
         bar.addSpacing(24)
 
-        def button(name, fn, key=None, style=""):
+        self.shortcuts = Shortcuts(self, SETTINGS)
+
+        def button(name, fn, key=None, style="", label=None):
             b = QPushButton(name)
             b.setObjectName(style)
             b.setCursor(Qt.PointingHandCursor)
             bar.addWidget(b)
             b.clicked.connect(fn)
             if key:
-                b.setToolTip(key)
-                QShortcut(QKeySequence(key), self, activated=fn)
+                self.shortcuts.add(key, b.click, label or name, b)
             return b
 
         button("Öffnen", self.choose, "Ctrl+O", "open")
@@ -119,11 +121,13 @@ class Window(QWidget):
         self.wire.setCheckable(True)
         self.layers = button("Schichten", lambda: self.select_mode("layers"))
         self.layers.setCheckable(True)
-        QShortcut(QKeySequence("L"), self, activated=self.layers.click)
-        QShortcut(QKeySequence("W"), self, activated=self.wire.click)
+        self.shortcuts.add("L", self.layers.click, "Schichten", self.layers)
+        self.shortcuts.add("W", self.wire.click, "Drahtgitter", self.wire)
+        self.shortcuts.add("S", self.shaded.click, "Flächen", self.shaded)
         bar.addSpacing(12)
-        button("\ue740", self.fullscreen, "F11", "icon").setToolTip("Vollbild   F11")
+        button("\ue740", self.fullscreen, "F11", "icon", "Vollbild")
         self.print_mode = button("3D-Druck", self.print_toggle, None, "print")
+        self.shortcuts.add("P", self.print_mode.click, "3D-Druck", self.print_mode)
         self.print_mode.setCheckable(True)
         self.print_mode.setChecked(True)
         self.more = button("•••", self.menu, None, "more")
@@ -196,13 +200,12 @@ class Window(QWidget):
         for i, name in enumerate(["Iso", "Vorne", "Rechts", "Oben"]):
             button(name, lambda checked=False, n=name: self.orient(n), str(i + 1))
         bar.addSpacing(10)
-        button("−", lambda: self.zoom(1 / 1.2)).setToolTip("Verkleinern")
+        button("−", lambda: self.zoom(1 / 1.2), "-", label="Verkleinern")
         button("Einpassen", self.fit, "F")
-        button("+", lambda: self.zoom(1.2)).setToolTip("Vergrößern")
+        button("+", lambda: self.zoom(1.2), "+", label="Vergrößern")
         bar.addSpacing(8)
         self.measure = button("Messen", lambda checked: self.view.set_measuring(checked))
         self.measure.setCheckable(True)
-        self.measure.setToolTip("M")
         row.addWidget(group)
         row.addStretch()
         canvas.addWidget(self.controls)
@@ -221,29 +224,32 @@ class Window(QWidget):
 
         self.view = View()
         self.view.measuringChanged.connect(self.measure.setChecked)
-        QShortcut(
-            QKeySequence("M"),
-            self,
-            activated=lambda: (
-                self.measure.click() if self.active and self.view.data is not None else None
-            ),
-        )
+        self.shortcuts.add("M", self.measure.click, "Messen", self.measure)
         self.stack.addWidget(self.view)
         self.active = None
         self.items = {}
         self.jobs = []
         self.reader = None
-        self.change_language(SETTINGS.value("language", "auto"), initial=True)
-        for key, fn in [
-            ("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex())),
-            ("Ctrl+Tab", self.next_tab),
-            ("F5", self.reload),
-            ("Ctrl+S", self.save),
-            ("Esc", self.escape),
-            ("+", lambda: self.zoom(1.2)),
-            ("-", lambda: self.zoom(1 / 1.2)),
+        for key, fn, label in [
+            ("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex()), "Tab schließen"),
+            ("Ctrl+Tab", self.next_tab, "Nächster Tab"),
+            ("F5", self.reload, "Neu laden"),
+            ("Ctrl+S", self.save, "Ansicht als PNG speichern"),
+            ("Esc", self.escape, "Abbrechen / Vollbild verlassen"),
         ]:
-            QShortcut(QKeySequence(key), self, activated=fn)
+            self.shortcuts.add(key, fn, label)
+        self.change_language(SETTINGS.value("language", "auto"), initial=True)
+
+    def update_shortcuts(self):
+        from facetdeck.tabs import Close
+
+        self.shortcuts.refresh()
+        for close in self.tabs.findChildren(Close):
+            close.localize()
+
+    def edit_shortcuts(self):
+        if self.shortcuts.edit():
+            self.update_shortcuts()
 
     def escape(self):
         if self.measure.isChecked():
@@ -259,10 +265,7 @@ class Window(QWidget):
         if not initial:
             SETTINGS.setValue("language", code)
         i18n.retranslate(self)
-        from facetdeck.tabs import Close
-
-        for close in self.tabs.findChildren(Close):
-            close.localize()
+        self.update_shortcuts()
         if not self.active:
             self.idle()
         elif "model" in self.items[self.active]:
@@ -305,14 +308,16 @@ class Window(QWidget):
             action.setCheckable(True)
             action.setChecked(self.language == code)
             action.triggered.connect(lambda checked=False, c=code: self.change_language(c))
+        m.addAction(tr("Tastenkürzel"), self.edit_shortcuts)
         m.addAction(tr("Standard-Apps …"), self.defaults)
         m.addSeparator()
-        m.addAction(tr("Neu laden     F5"), self.reload)
-        m.addAction(tr("Ansicht als PNG speichern     Strg+S"), self.save)
-        m.addAction(tr("Vollbild     F11"), self.fullscreen)
-        m.addAction(
-            tr("Tab schließen     Strg+W"), lambda: self.close_tab(self.tabs.currentIndex())
-        )
+        for key, label, callback in [
+            ("F5", "Neu laden", self.reload),
+            ("Ctrl+S", "Ansicht als PNG speichern", self.save),
+            ("F11", "Vollbild", self.fullscreen),
+            ("Ctrl+W", "Tab schließen", lambda: self.close_tab(self.tabs.currentIndex())),
+        ]:
+            m.addAction((tr(label) + "\t" + self.shortcuts.text(key)).rstrip(), callback)
         m.exec(self.more.mapToGlobal(self.more.rect().bottomRight()))
         m.deleteLater()
 
@@ -452,7 +457,8 @@ class Window(QWidget):
             self.message.setText(
                 tr("Modell konnte nicht geöffnet werden\n\n")
                 + tr(item["error"])[:350]
-                + tr("\n\nF5 zum erneuten Laden")
+                + "\n\n"
+                + (tr("Neu laden") + "    " + self.shortcuts.text("F5")).rstrip()
             )
             self.info.setText(tr("Ladefehler"))
         else:

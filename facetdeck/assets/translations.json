@@ -109,35 +109,10 @@
     "es": "Sin archivos recientes",
     "fr": "Aucun fichier récent"
   },
-  "Neu laden     F5": {
-    "en": "Reload     F5",
-    "es": "Volver a cargar     F5",
-    "fr": "Recharger     F5"
-  },
-  "Ansicht als PNG speichern     Strg+S": {
-    "en": "Save view as PNG     Ctrl+S",
-    "es": "Guardar vista como PNG     Ctrl+S",
-    "fr": "Enregistrer la vue en PNG     Ctrl+S"
-  },
-  "Vollbild     F11": {
-    "en": "Full screen     F11",
-    "es": "Pantalla completa     F11",
-    "fr": "Plein écran     F11"
-  },
-  "Tab schließen     Strg+W": {
-    "en": "Close tab     Ctrl+W",
-    "es": "Cerrar pestaña     Ctrl+W",
-    "fr": "Fermer l’onglet     Ctrl+W"
-  },
   "Tab schließen": {
     "en": "Close tab",
     "es": "Cerrar pestaña",
     "fr": "Fermer l’onglet"
-  },
-  "Schließen    Strg+W": {
-    "en": "Close    Ctrl+W",
-    "es": "Cerrar    Ctrl+W",
-    "fr": "Fermer    Ctrl+W"
   },
   "Vorschau verwerfen": {
     "en": "Discard preview",
@@ -153,11 +128,6 @@
     "en": "Could not open the model\n\n",
     "es": "No se pudo abrir el modelo\n\n",
     "fr": "Impossible d’ouvrir le modèle\n\n"
-  },
-  "\n\nF5 zum erneuten Laden": {
-    "en": "\n\nPress F5 to reload",
-    "es": "\n\nPulsa F5 para volver a cargar",
-    "fr": "\n\nAppuyez sur F5 pour recharger"
   },
   "Ladefehler": {
     "en": "Load error",
@@ -743,5 +713,70 @@
     "en": "Distance",
     "es": "Distancia",
     "fr": "Distance"
+  },
+  "Tastenkürzel": {
+    "en": "Keyboard shortcuts",
+    "fr": "Raccourcis clavier",
+    "es": "Atajos de teclado"
+  },
+  "Feld auswählen und die gewünschte Tastenkombination drücken.": {
+    "en": "Select a field and press the desired shortcut.",
+    "fr": "Sélectionnez un champ et appuyez sur les touches souhaitées.",
+    "es": "Selecciona un campo y pulsa la combinación deseada."
+  },
+  "Standard wiederherstellen": {
+    "en": "Restore defaults",
+    "fr": "Rétablir les valeurs par défaut",
+    "es": "Restaurar valores predeterminados"
+  },
+  "Übernehmen": {
+    "en": "Apply",
+    "fr": "Appliquer",
+    "es": "Aplicar"
+  },
+  "Abbrechen": {
+    "en": "Cancel",
+    "fr": "Annuler",
+    "es": "Cancelar"
+  },
+  "Kürzel entfernen": {
+    "en": "Clear shortcut",
+    "fr": "Effacer le raccourci",
+    "es": "Borrar atajo"
+  },
+  "Doppelt belegt: {key}": {
+    "en": "Duplicate shortcut: {key}",
+    "fr": "Raccourci en double : {key}",
+    "es": "Atajo duplicado: {key}"
+  },
+  "Entf ist für das Löschen von Messpunkten reserviert.": {
+    "en": "Delete is reserved for clearing measurement points.",
+    "fr": "Suppr est réservé à la suppression des points de mesure.",
+    "es": "Supr está reservado para borrar los puntos de medición."
+  },
+  "Nächster Tab": {
+    "en": "Next tab",
+    "es": "Pestaña siguiente",
+    "fr": "Onglet suivant"
+  },
+  "Abbrechen / Vollbild verlassen": {
+    "en": "Cancel / exit full screen",
+    "es": "Cancelar / salir de pantalla completa",
+    "fr": "Annuler / quitter le plein écran"
+  },
+  "Neu laden": {
+    "en": "Reload",
+    "es": "Recargar",
+    "fr": "Recharger"
+  },
+  "Ansicht als PNG speichern": {
+    "en": "Save view as PNG",
+    "es": "Guardar vista como PNG",
+    "fr": "Enregistrer la vue en PNG"
+  },
+  "Vollbild": {
+    "en": "Full screen",
+    "es": "Pantalla completa",
+    "fr": "Plein écran"
   }
 }

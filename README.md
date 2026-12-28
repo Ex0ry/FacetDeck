@@ -35,7 +35,7 @@ Download the **portable-x64.zip** asset from the [latest release](https://github
 
 ### Microsoft Store
 
-MSIX packaging is in preparation. The Store edition will be linked here after certification.
+The [MSIX build guide](docs/STORE.md) covers packaging for Partner Center. The Store edition will be linked here after certification.
 
 ## Supported file formats
 
@@ -47,6 +47,8 @@ MSIX packaging is in preparation. The Store edition will be linked here after ce
 Keep companion files next to the model. The viewer focuses on surfaces. It omits original textures, animation, standalone curves and point clouds.
 
 ## Inspect a model
+
+Open **More → Keyboard shortcuts** to customize 19 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
 
 Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
 

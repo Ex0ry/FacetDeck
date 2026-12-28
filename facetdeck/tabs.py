@@ -20,7 +20,9 @@ class Close(QAbstractButton):
 
     def localize(self):
         self.setAccessibleName(tr("Tab schließen"))
-        self.setToolTip(tr("Schließen    Strg+W"))
+        keys = getattr(self.window(), "shortcuts", None)
+        shortcut = keys.text("Ctrl+W") if keys else ""
+        self.setToolTip((tr("Tab schließen") + "    " + shortcut).rstrip())
 
     def request(self):
         for i in range(self.bar.count()):

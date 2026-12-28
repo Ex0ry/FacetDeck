@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $files = @(
     'facetdeck/__init__.py', 'facetdeck/viewer.py', 'facetdeck/measure.py', 'facetdeck/models.py', 'facetdeck/viewport.py',
-    'facetdeck/printing.py', 'facetdeck/tabs.py', 'facetdeck/inspector.py', 'facetdeck/i18n.py',
+    'facetdeck/printing.py', 'facetdeck/tabs.py', 'facetdeck/shortcuts.py', 'facetdeck/inspector.py', 'facetdeck/i18n.py',
     'facetdeck/assembly.py', 'facetdeck/packing.py', 'facetdeck/slicers.py', 'facetdeck/materials.py',
     'facetdeck/assets/translations.json', 'facetdeck/assets/FacetDeck.ico', 'facetdeck/assets/theme.qss',
     'facetdeck/assets/formats.txt', 'pyproject.toml', 'uv.lock', 'README.md', 'CHANGELOG.md', 'LICENSE',

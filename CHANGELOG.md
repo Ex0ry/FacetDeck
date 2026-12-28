@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Choose **Keyboard shortcuts** in the three-dot menu to remap 19 commands. Conflicts are flagged before saving. Clear a shortcut or restore the defaults in one click.
+- Button hints and menu labels follow the saved keys and the selected interface language.
+
 ## 0.1.1
 
 - Install with the Windows setup wizard in English or German. Choose a destination and optional desktop shortcut. Remove the app from Windows Settings.
