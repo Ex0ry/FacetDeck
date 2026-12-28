@@ -1,6 +1,6 @@
 from math import radians, sin
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QMatrix4x4, QQuaternion, QVector3D
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
@@ -120,6 +120,8 @@ void main(){
 
 
 class View(QOpenGLWidget):
+    measuringChanged = Signal(bool)
+
     def __init__(self):
         super().__init__()
         self.data = None
@@ -135,6 +137,9 @@ class View(QOpenGLWidget):
         self.face_colors = None
         self.layer_height = 0.2
         self.model_span = 1.0
+        self.measuring = False
+        self.points = []
+        self.press = None
         self.home()
 
     def initializeGL(self):
@@ -246,6 +251,25 @@ class View(QOpenGLWidget):
         g.glPolygonMode(g.GL_FRONT_AND_BACK, g.GL_FILL)
         g.glUseProgram(0)
 
+        if self.measuring:
+            from .measure import draw_measurement
+
+            draw_measurement(self)
+
+    def set_measuring(self, enabled):
+        enabled = bool(enabled and self.data is not None)
+        if enabled == self.measuring:
+            return
+        self.measuring = enabled
+        self.points.clear()
+        self.press = None
+        if enabled:
+            self.setCursor(Qt.CrossCursor)
+        else:
+            self.unsetCursor()
+        self.measuringChanged.emit(enabled)
+        self.update()
+
     def home(self, view="Iso"):
         self.rot = QQuaternion.fromEulerAngles(
             *{
@@ -285,8 +309,30 @@ class View(QOpenGLWidget):
 
     def mousePressEvent(self, e):
         self.last = e.position()
+        if self.measuring and e.button() == Qt.LeftButton:
+            self.press = self.last
+            self.setFocus()
+
+    def keyPressEvent(self, e):
+        if self.measuring and e.key() == Qt.Key_Delete:
+            self.points.clear()
+            self.update()
+            return
+        super().keyPressEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        if self.press is not None and e.button() == Qt.LeftButton:
+            from .measure import measure_at
+
+            if (e.position() - self.press).manhattanLength() <= 4:
+                measure_at(self, e.position())
+            self.press = None
 
     def mouseMoveEvent(self, e):
+        if self.press is not None:
+            if (e.position() - self.press).manhattanLength() <= 4:
+                return
+            self.press = None
         delta = e.position() - self.last
         self.last = e.position()
         if e.buttons() == Qt.LeftButton:
@@ -299,7 +345,8 @@ class View(QOpenGLWidget):
         self.update()
 
     def mouseDoubleClickEvent(self, e):
-        self.fit()
+        if not self.measuring:
+            self.fit()
 
     def wheelEvent(self, e):
         self.magnify(1.15 ** (e.angleDelta().y() / 120), e.position())

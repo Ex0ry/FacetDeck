@@ -40,3 +40,8 @@
 !/docs/images/preview.png
 
 !/tools/wizard.ps1
+!/tools/system-test.ps1
+!/tools/portable.ps1
+!/tools/msix.ps1
+!/windows/AppxManifest.xml
+!/windows/StoreLauncher.cs

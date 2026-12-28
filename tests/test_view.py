@@ -24,6 +24,11 @@ def measure():
         assert view.wire
         win.shaded.click()
         assert not view.wire
+        win.measure.click()
+        assert view.measuring and win.measure.isChecked()
+        win.escape()
+        assert not view.measuring and not win.measure.isChecked()
+        win.measure.click()
         win.orient("Oben")
         win.orient("Iso")
         win.zoom(2)
@@ -72,6 +77,7 @@ def measure():
         assert not win.items[win.active]["modified"]
         win.hide()
         win.open(win.active)
+        assert not view.measuring and not win.measure.isChecked()
         assert win.isVisible() and win.tabs.count() == 2
         win.close_tab(0)
         win.close_tab(0)

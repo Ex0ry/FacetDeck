@@ -708,5 +708,40 @@
     "en": "Face",
     "es": "Cara",
     "fr": "Face"
+  },
+  "Messen": {
+    "en": "Measure",
+    "es": "Medir",
+    "fr": "Mesurer"
+  },
+  "Punkt": {
+    "en": "Vertex",
+    "es": "Vértice",
+    "fr": "Sommet"
+  },
+  "Kante": {
+    "en": "Edge",
+    "es": "Arista",
+    "fr": "Arête"
+  },
+  "Messung löschen": {
+    "en": "Clear measurement",
+    "es": "Borrar medición",
+    "fr": "Effacer la mesure"
+  },
+  "Ersten Punkt wählen": {
+    "en": "Select first point",
+    "es": "Selecciona el primer punto",
+    "fr": "Choisir le premier point"
+  },
+  "Zweiten Punkt wählen": {
+    "en": "Select second point",
+    "es": "Selecciona el segundo punto",
+    "fr": "Choisir le deuxième point"
+  },
+  "Abstand": {
+    "en": "Distance",
+    "es": "Distancia",
+    "fr": "Distance"
   }
 }

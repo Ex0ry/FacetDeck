@@ -3,6 +3,9 @@
 ## 0.1.1
 
 - Install with the Windows setup wizard in English or German. Choose a destination and optional desktop shortcut. Remove the app from Windows Settings.
+- Unzip the portable build and open FacetDeck.exe offline.
+- Test the Windows installer and the relocated portable app before publishing.
+- Measure distances and axis offsets directly on a model with M.
 - Fixed broken characters in the GitHub guide.
 
 ## 0.1.0

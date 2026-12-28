@@ -20,10 +20,10 @@ class Launcher {
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
             start.WindowStyle = ProcessWindowStyle.Hidden;
-            start.Arguments = "-E -s -m facetdeck.viewer \"" + model + "\"";
+            start.Arguments = "-E -s -B -m facetdeck.viewer \"" + model + "\"";
             using (Process child = Process.Start(start)) {
                 if (child.WaitForExit(4000) && child.ExitCode != 0) {
-                    MessageBox.Show("FacetDeck could not start. Check the installation and error.log. Exit code: " + child.ExitCode, "FacetDeck");
+                    MessageBox.Show("FacetDeck could not start. Check the installation and %LOCALAPPDATA%\\FacetDeck\\error.log. Exit code: " + child.ExitCode, "FacetDeck");
                 }
             }
         } catch (Exception ex) {

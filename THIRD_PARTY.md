@@ -1,6 +1,6 @@
 # Third-party software
 
-The MIT license in LICENSE covers FacetDeck's own code and artwork. The online setup downloads its tools and dependencies separately. The Windows ZIP contains project sources and generated artwork. Retain the package notices if you redistribute an installed environment.
+The MIT license in LICENSE covers FacetDeck's own code and artwork. The online setup downloads its tools and dependencies separately. The portable ZIP contains the Python runtime, locked libraries and license notices. Retain the package notices if you redistribute an installed environment.
 
 | Component | Origin and license information |
 | --- | --- |
@@ -13,4 +13,4 @@ The MIT license in LICENSE covers FacetDeck's own code and artwork. The online s
 | PyOpenGL, NetworkX, lxml | [PyOpenGL](https://github.com/mcfletch/pyopengl), [NetworkX](https://networkx.org/) and [lxml](https://lxml.de/), BSD-style licenses and component notices. |
 | Pillow, defusedxml | [Pillow](https://github.com/python-pillow/Pillow) and [defusedxml](https://github.com/tiran/defusedxml), HPND-style and Python Software Foundation licenses respectively. |
 
-See [pyproject.toml](pyproject.toml) for direct requirements and [uv.lock](uv.lock) for the resolved versions. The development group includes [Ruff](https://github.com/astral-sh/ruff) (MIT). The online viewer setup excludes the development group. Inspect each installed distribution's .dist-info directory and upstream notices before preparing an offline distribution.
+See [pyproject.toml](pyproject.toml) for direct requirements and [uv.lock](uv.lock) for the resolved versions. The development group includes [Ruff](https://github.com/astral-sh/ruff) (MIT). The online viewer setup excludes the development group. The portable build retains the installed distributions' license files. See the upstream projects for corresponding sources and build instructions.

@@ -40,8 +40,13 @@ NAME = "FacetDeck-" + os.environ["USERNAME"]
 
 
 def error(*args):
-    with open(ROOT.parent.parent / "error.log", "a", encoding="utf8") as file:
-        traceback.print_exception(*args, file=file)
+    try:
+        folder = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "FacetDeck"
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / "error.log").open("a", encoding="utf8") as file:
+            traceback.print_exception(*args, file=file)
+    except OSError:
+        pass
     QMessageBox.critical(None, "FacetDeck", str(args[1]))
 
 
@@ -194,6 +199,10 @@ class Window(QWidget):
         button("−", lambda: self.zoom(1 / 1.2)).setToolTip("Verkleinern")
         button("Einpassen", self.fit, "F")
         button("+", lambda: self.zoom(1.2)).setToolTip("Vergrößern")
+        bar.addSpacing(8)
+        self.measure = button("Messen", lambda checked: self.view.set_measuring(checked))
+        self.measure.setCheckable(True)
+        self.measure.setToolTip("M")
         row.addWidget(group)
         row.addStretch()
         canvas.addWidget(self.controls)
@@ -211,6 +220,14 @@ class Window(QWidget):
         from facetdeck.viewport import View
 
         self.view = View()
+        self.view.measuringChanged.connect(self.measure.setChecked)
+        QShortcut(
+            QKeySequence("M"),
+            self,
+            activated=lambda: (
+                self.measure.click() if self.active and self.view.data is not None else None
+            ),
+        )
         self.stack.addWidget(self.view)
         self.active = None
         self.items = {}
@@ -222,11 +239,17 @@ class Window(QWidget):
             ("Ctrl+Tab", self.next_tab),
             ("F5", self.reload),
             ("Ctrl+S", self.save),
-            ("Esc", self.showNormal),
+            ("Esc", self.escape),
             ("+", lambda: self.zoom(1.2)),
             ("-", lambda: self.zoom(1 / 1.2)),
         ]:
             QShortcut(QKeySequence(key), self, activated=fn)
+
+    def escape(self):
+        if self.measure.isChecked():
+            self.view.set_measuring(False)
+        elif self.isFullScreen():
+            self.showNormal()
 
     def change_language(self, code, initial=False):
         if code not in i18n.LANGUAGES:
@@ -401,6 +424,7 @@ class Window(QWidget):
             self.switch(self.tabs.currentIndex())
 
     def switch(self, i):
+        self.view.set_measuring(False)
         if self.view and self.active in self.items and self.view.data is not None:
             self.items[self.active]["camera"] = (
                 self.view.rot,
@@ -454,7 +478,8 @@ class Window(QWidget):
         self.jobs = [p for p in self.jobs if p in self.items]
         self.start_next()
         if not self.isVisible():
-            self.close()
+            # A hidden window cannot emit lastWindowClosed a second time.
+            QApplication.instance().quit()
 
     def loaded(self, path, model, err):
         if path not in self.items:
@@ -501,6 +526,8 @@ class Window(QWidget):
     def display(self):
         item = self.items[self.active]
         data, _size, _ext = item["model"]
+        if self.view.data is not data:
+            self.view.set_measuring(False)
         self.view.data = data
         if len(item.get("groups", [])) > 1 and "face_colors" not in item:
             import numpy as np

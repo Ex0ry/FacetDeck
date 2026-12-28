@@ -19,13 +19,23 @@ FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle mesh
 
 ## Install on Windows
 
+### Setup wizard
+
 1. Download **FacetDeck-Setup-x64.exe** and close any running copy of FacetDeck.
 2. Choose a folder and optional desktop shortcut. Setup downloads the locked runtime and dependencies for your Windows account. Allow a few minutes on the first install.
 3. Open **FacetDeck** from Start. Choose **Default apps** in the menu to select your file types in Windows.
 
 Run the wizard again in the same folder to upgrade. To uninstall, open **Settings → Apps → Installed apps → FacetDeck**. If you previously used the ZIP, close the old viewer before installing and keep any personal files when retiring its folder.
 
-Setup and the launcher are unsigned. You need internet access during setup and an OpenGL 3.3 capable driver. The ZIP is also available for manual installation. Extract it to a permanent writable folder and run **Setup.cmd**.
+Setup and the launcher are unsigned. You need internet access during setup and an OpenGL 3.3 capable driver.
+
+### Portable ZIP
+
+Download the **portable-x64.zip** asset from the [latest release](https://github.com/Ex0ry/FacetDeck/releases/latest). Extract the entire folder, then double-click **FacetDeck.exe**. Keep the runtime folder beside the launcher when moving it. The portable copy works offline and leaves file associations alone. Windows may retain user settings and recent file paths.
+
+### Microsoft Store
+
+MSIX packaging is in preparation. The Store edition will be linked here after certification.
 
 ## Supported file formats
 
@@ -41,6 +51,7 @@ Keep companion files next to the model. The viewer focuses on surfaces. It omits
 Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
 
 - **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
+- **Measure a fit.** Press **M** and pick two points on the model. Read the distance and X, Y and Z offsets. Press **Esc** to leave measurement mode.
 - **Check printability.** Open the 3D print panel to compare dimensions with your bed, count open and overused edges, inspect volume and highlight overhangs at an adjustable angle.
 - **Prepare parts.** Rotate, scale or repair a mesh. Auto-orientation evaluates six axis-aligned positions and candidates from planar faces. Work with multiple parts, split disconnected STL components on demand and pack parts on a rectangular bed.
 - **Export a copy.** Save a separate STL or pass an STL copy to a local slicer. Review supports, toolpaths and machine settings in the slicer before printing.

@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE) {throw "Ruff format failed"}
       - name: Check language and geometry fixtures
         run: |
-          foreach ($suite in 'languages', 'models', 'printing', 'assembly', 'packing', 'materials', 'slicers') {
+          foreach ($suite in 'languages', 'models', 'printing', 'assembly', 'packing', 'materials', 'slicers', 'measure') {
             uv run --locked -m "tests.test_$suite"
             if ($LASTEXITCODE) { throw "Failed: $suite" }
           }
@@ -55,22 +55,18 @@ jobs:
           $notes = ($body -split "(?m)^## $([regex]::Escape($version))\s*\r?$", 2)[1]
           if (!$notes) { throw "Missing changelog for $version" }
           $hash = .\tools\package.ps1
-          $name = Split-Path -Leaf $hash.Path
-          "$($hash.Hash.ToLowerInvariant())  $name" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
           $setup = .\tools\wizard.ps1 -Archive $hash.Path
-          "$($setup.Hash.ToLowerInvariant())  $(Split-Path -Leaf $setup.Path)" | Add-Content dist\SHA256SUMS.txt -Encoding ascii
+          $portable = .\tools\portable.ps1 -Archive $hash.Path
+          @($setup, $portable) | ForEach-Object {
+            "$($_.Hash.ToLowerInvariant())  $(Split-Path -Leaf $_.Path)"
+          } | Set-Content dist\SHA256SUMS.txt -Encoding ascii
           ($notes -split '(?m)^## ', 2)[0].Trim() | Set-Content dist\notes.md -Encoding utf8
           "VERSION=$version" >> $env:GITHUB_ENV
-          "ZIP_NAME=$name" >> $env:GITHUB_ENV
-      - name: Install the extracted ZIP with a private runtime
-        shell: powershell
+          "ZIP_NAME=$(Split-Path -Leaf $portable.Path)" >> $env:GITHUB_ENV
+      - name: System test installer, file opening, uninstall and portable launch
+        timeout-minutes: 6
         run: |
-          $stage = Join-Path $env:RUNNER_TEMP 'smoke'
-          Expand-Archive -LiteralPath "dist\$env:ZIP_NAME" -DestinationPath $stage
-          Set-Location -LiteralPath "$stage\FacetDeck"
-          .\windows\setup.ps1 -SkipRegistration
-          if (!(Test-Path .\FacetDeck.exe)) { throw 'Missing Windows launcher' }
-          .\.venv\Scripts\python.exe -E -s -c 'from facetdeck.viewer import Window; import facetdeck.inspector, facetdeck.printing, facetdeck.viewport'
+          .\tools\system-test.ps1 -Installer dist\FacetDeck-Setup-x64.exe -Portable "dist\$env:ZIP_NAME"
       - name: Publish tag and verified assets
         env:
           GH_TOKEN: ${{ github.token }}
