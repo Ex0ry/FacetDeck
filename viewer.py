@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QPushButton,
-    QTabBar,
     QFileDialog,
     QMenu,
     QStackedWidget,
@@ -116,8 +115,9 @@ class Window(QWidget):
         self.print_mode.setChecked(True)
         self.more = button("•••", self.menu, None, "more")
         self.more.setToolTip("Weitere Optionen")
-        self.tabs = QTabBar()
-        self.tabs.setTabsClosable(True)
+        from tabs import ModelTabs
+
+        self.tabs = ModelTabs()
         self.tabs.setExpanding(False)
         self.tabs.setElideMode(Qt.ElideMiddle)
         self.tabs.setAutoHide(False)
@@ -281,7 +281,7 @@ class Window(QWidget):
         self.items[path] = {}
         self.tabs.show()
         self.tabs.blockSignals(True)
-        i = self.tabs.addTab(Path(path).name)
+        i = self.tabs.addTab(Path(path).name.replace("&", "&&"))
         self.tabs.setTabData(i, path)
         self.tabs.setTabToolTip(i, path)
         self.tabs.setCurrentIndex(i)

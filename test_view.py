@@ -40,6 +40,8 @@ def measure():
             app.processEvents()
             time.sleep(0.01)
         assert win.items[win.active]["stats"]["sealed"]
+        app.processEvents()
+        assert "Volumen" in panel.report.text()
         win.grab().save(str(ROOT / "preview.png"))
         panel.launch("X")
         while panel.task:
@@ -50,6 +52,28 @@ def measure():
         assert not win.items[win.active]["modified"]
         win.close_tab(0)
         win.close_tab(0)
+        win.resize(810, 560)
+        win.tabs.show()
+        win.tabs.blockSignals(True)
+        for i in range(12):
+            idx = win.tabs.addTab(f"Montagehalterung-mit-sehr-langem-Namen-{i:02}.step")
+            win.tabs.setTabData(idx, str(idx))
+            win.items[str(idx)] = {}
+        win.tabs.setCurrentIndex(11)
+        app.processEvents()
+        win.tabs.grab().save(str(ROOT / "overflow.png"))
+        from PySide6.QtWidgets import QTabBar
+
+        win.tabs.blockSignals(False)
+        win.tabs.currentChanged.disconnect(win.switch)
+        # Signals were blocked for fixture insertion. Close the final tab via its button.
+        win.tabs.tabButton(11, QTabBar.RightSide).click()
+        assert win.tabs.count() == 11
+        win.tabs.blockSignals(True)
+        while win.tabs.count():
+            win.close_tab(0)
+        win.tabs.blockSignals(False)
+        win.switch(-1)
         assert not win.items and not win.active
         app.quit()
 

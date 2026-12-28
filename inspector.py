@@ -229,7 +229,10 @@ class Inspector(QScrollArea):
         item = self.task.item
         self.task.deleteLater()
         self.task = None
-        if self.owner.items.get(self.owner.active) is item and self.owner.view.data is not item["model"][0]:
+        if (
+            self.owner.items.get(self.owner.active) is item
+            and self.owner.view.data is not item["model"][0]
+        ):
             item.pop("camera", None)
             self.owner.display()
         self.owner.print_toggle()
