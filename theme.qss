@@ -1,0 +1,52 @@
+QWidget { background: #10141a; color: #e5eaf2; font: 10pt "Segoe UI"; }
+QWidget#header, QWidget#header QLabel { background: #171c24; }
+QWidget#header { border-bottom: 1px solid #2a303b; }
+QLabel#brand { font: 600 14pt "Segoe UI"; color: #f3f6fa; }
+QLabel#caption { color:#8f9cad; font: 9pt "Segoe UI"; }
+QPushButton { background:transparent; border:1px solid transparent; padding:7px 12px; border-radius:7px; color:#c0ccdb; }
+QPushButton:hover, QTabBar::tab:hover, QMenu::item:selected { background:#2a323e; color:white; }
+QPushButton:checked { background:#243c40; color:#83e5cf; }
+QPushButton#open { color:#102724; background:#83e5cf; font-weight:600; padding:8px 17px; }
+QPushButton#open:hover {background:#a2f5e1}
+QPushButton#icon {font:12pt "Segoe Fluent Icons";padding:8px}
+QPushButton#more {font:bold 12pt "Segoe UI";padding:4px 10px}
+QTabBar {background:#171c24; qproperty-drawBase:0}
+QTabBar::tab {background:#171c24; color:#99a8bd; border-right:1px solid #272e38; padding:9px 16px;min-width:105px;max-width:225px}
+QTabBar::tab:selected {background:#10141a; border-top:2px solid #83e5cf; padding-top:7px;color:#f0f4fa}
+QMenu {background:#202631; padding:5px;border:1px solid #333e4b;}
+QMenu::item {padding:8px 16px;border-radius:4px}
+QLabel#status {color:#b3c2d3;font:9pt 'Segoe UI'}
+QWidget#footer, QWidget#footer QLabel {background:#171c24}
+QWidget#footer {border-top:1px solid #2a303b}
+QWidget#views {background:#1b222c;border:1px solid #333d49;border-radius:10px;}
+QWidget#views QPushButton {font:9pt "Segoe UI";padding:6px 12px}
+QWidget#views QPushButton:checked {font-weight:600}
+QLabel#title {font:600 21pt "Segoe UI"; color:#f1f5fb;}
+QLabel#hint {color:#97a9be;font:11pt "Segoe UI"}
+QLabel#formats {color:#8293aa;font:9pt "Segoe UI"}
+
+QWidget#header, QWidget#header QLabel,QTabBar,QTabBar::tab,QWidget#footer,QWidget#footer QLabel {background:#1d1e23}
+QTabBar::tab:selected {background:#15161a;border-top:2px solid #ffac72;}
+QPushButton#open,QPushButton#open:hover {background:#ffb581;color:#271c15}
+QPushButton:checked {background:#3e302a;color:#ffc59e}
+QWidget#views {background:#222329;border:1px solid #36373d}
+QScrollArea {border:0;border-left:1px solid #35353b;}
+QWidget#paper,QWidget#paper QLabel {background:#1e1f24;color:#eef0f4;}
+QWidget#paper QLabel#heading {font:600 16pt 'Segoe UI';}
+QWidget#paper QLabel#subhead {font:600 12pt 'Segoe UI';}
+QWidget#paper QLabel#metrics {font:600 12pt 'Segoe UI';color:#ffbc90;padding-top:4px}
+QWidget#paper QLabel#muted {font:9.5pt 'Segoe UI';color:#b4b6c0}
+QWidget#paper QLabel#report {border-top:1px solid #383940;padding:14px 0 3px 0;color:#d9dce4}
+QWidget#paper QPushButton {border:1px solid #404147;background:#292a30;color:#eef0f4;padding:8px 7px;border-radius:6px}
+QWidget#paper QPushButton:hover {background:#36373d}
+QWidget#paper QPushButton:checked {background:#513326;color:#ffc398;border-color:#976143}
+QWidget#paper QPushButton#quiet {background:transparent;color:#e3e3ed;border:none;padding:4px;text-align:left;}
+QWidget#paper QPushButton#quiet:hover {color:#ffd2af}
+QWidget#paper QPushButton#quiet:disabled {color:#888990;}
+QWidget#paper QPushButton#primary {font-weight:600;background:#e4e6ed;color:#15161a}
+QWidget#paper QPushButton#export {font-weight:600;background:#ffb581;color:#271c15;padding:11px}
+QWidget#paper QPushButton#export:hover,QWidget#paper QPushButton#primary:hover {background:#ffcca7}
+QScrollBar:vertical {width:7px;background:#1e1f24}
+QScrollBar::handle:vertical {background:#585b63;border-radius:3px;min-height:32px}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0}
+QPushButton:focus {border:1px solid #ffb581}
