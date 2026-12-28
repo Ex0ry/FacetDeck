@@ -143,6 +143,25 @@ class View(QOpenGLWidget):
         self.home()
 
     def initializeGL(self):
+        import sys
+
+        if sys.platform == "win32":
+            import ctypes
+
+            from OpenGL import platform
+
+            # Qt may select its bundled Mesa renderer on a machine without a GPU.
+            # Resolve PyOpenGL functions against the driver owning this context.
+            if not platform.GetCurrentContext():
+                import PySide6
+                from OpenGL.platform.win32 import Win32Platform
+
+                qt = PySide6.__path__[0]
+                software = Win32Platform()
+                software.GL = ctypes.WinDLL(qt + "/opengl32sw.dll")
+                if software.GetCurrentContext():
+                    software.install(vars(platform))
+
         from OpenGL import GL
         from OpenGL.GL.shaders import compileProgram, compileShader
 

@@ -35,10 +35,16 @@ from pathlib import Path
 from facetdeck import viewer
 import facetdeck.inspector, facetdeck.printing, facetdeck.viewport
 
+fmt = viewer.QSurfaceFormat()
+fmt.setVersion(3, 3)
+fmt.setProfile(viewer.QSurfaceFormat.CoreProfile)
+fmt.setDepthBufferSize(24)
+viewer.QSurfaceFormat.setDefaultFormat(fmt)
 app = viewer.QApplication([])
 path = Path(os.environ["FACETDECK_FIXTURE"])
 viewer.SETTINGS = viewer.QSettings(str(path.with_suffix(".ini")), viewer.QSettings.IniFormat)
 window = viewer.Window()
+window.show()
 window.open(str(path))
 deadline = time.monotonic() + 30
 while window.reader is not None and time.monotonic() < deadline:
@@ -46,6 +52,10 @@ while window.reader is not None and time.monotonic() < deadline:
     time.sleep(0.01)
 app.processEvents()
 assert "model" in window.items[str(path)], window.info.text()
+frame = window.view.grabFramebuffer()
+assert not frame.isNull(), "Missing OpenGL framebuffer"
+import numpy as np
+assert np.ptp(np.frombuffer(frame.bits(), dtype="u1")[1::4]) > 50, "Blank model"
 window.close()
 '@ | & $runtime -E -s -B -
         if ($LASTEXITCODE) {throw 'Failed to load the STL in the packaged viewer'}

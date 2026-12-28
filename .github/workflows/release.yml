@@ -65,6 +65,11 @@ jobs:
           "ZIP_NAME=$(Split-Path -Leaf $portable.Path)" >> $env:GITHUB_ENV
       - name: System test installer, file opening, uninstall and portable launch
         timeout-minutes: 6
+        env:
+          # Hosted VMs use the Mesa renderer bundled with Qt.
+          QT_OPENGL: software
+          MESA_GL_VERSION_OVERRIDE: "3.3"
+          MESA_GLSL_VERSION_OVERRIDE: "330"
         run: |
           .\tools\system-test.ps1 -Installer dist\FacetDeck-Setup-x64.exe -Portable "dist\$env:ZIP_NAME"
       - name: Publish tag and verified assets
