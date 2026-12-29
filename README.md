@@ -8,7 +8,18 @@ FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle mesh
 
 [Download FacetDeck Setup for Windows x64](https://github.com/Ex0ry/FacetDeck/releases/latest/download/FacetDeck-Setup-x64.exe)
 
+## Product demo
+
+Watch the 80-second walkthrough in English. See how to measure an 8 mm bore, check overhangs and prepare three printable samples. The [fit test](#print-a-fit-test) starts at **0:53**.
+
+https://github.com/user-attachments/assets/52f043a4-5fb1-44a3-8a7d-31a2f75c5c67
+
+<details>
+<summary>View a screenshot of the 3D viewer and print inspector</summary>
+
 ![FacetDeck model viewport, file tabs and 3D print inspector](docs/images/preview.png)
+
+</details>
 
 ## What to try first
 
