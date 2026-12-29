@@ -34,7 +34,7 @@ jobs:
           if ($LASTEXITCODE) {throw "Ruff format failed"}
       - name: Check language and geometry fixtures
         run: |
-          foreach ($suite in 'languages', 'models', 'printing', 'assembly', 'packing', 'materials', 'slicers', 'measure', 'shortcuts') {
+          foreach ($suite in 'languages', 'models', 'printing', 'fit_samples', 'updates', 'assembly', 'packing', 'materials', 'slicers', 'measure', 'shortcuts') {
             uv run --locked -m "tests.test_$suite"
             if ($LASTEXITCODE) { throw "Failed: $suite" }
           }

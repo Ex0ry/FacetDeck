@@ -10,6 +10,7 @@ The MIT license in LICENSE covers FacetDeck's own code and artwork. The online s
 | cadquery-ocp-novtk and cadquery-ocp-proxy | [OCP](https://github.com/CadQuery/OCP), Apache-2.0 bindings for [Open CASCADE Technology](https://dev.opencascade.org/resources/licensing). OCCT uses LGPL-2.1 with an exception. |
 | NumPy, SciPy | [NumPy](https://github.com/numpy/numpy) and [SciPy](https://github.com/scipy/scipy), BSD-style licenses and additional notices for bundled native libraries. |
 | trimesh, mapbox-earcut | [trimesh](https://github.com/mikedh/trimesh) and [earcut bindings](https://github.com/skogler/mapbox_earcut_python), see their MIT and ISC notices. |
+| manifold3d | [Manifold](https://github.com/elalish/manifold), Apache-2.0. Used for closed solid intersections, section offsets and engraving. |
 | PyOpenGL, NetworkX, lxml | [PyOpenGL](https://github.com/mcfletch/pyopengl), [NetworkX](https://networkx.org/) and [lxml](https://lxml.de/), BSD-style licenses and component notices. |
 | Pillow, defusedxml | [Pillow](https://github.com/python-pillow/Pillow) and [defusedxml](https://github.com/tiran/defusedxml), HPND-style and Python Software Foundation licenses respectively. |
 

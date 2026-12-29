@@ -7,7 +7,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("FacetDeck")]
 [assembly: AssemblyProduct("FacetDeck")]
 [assembly: AssemblyDescription("FacetDeck")]
-[assembly: AssemblyVersion("0.1.2.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 class Launcher {
     [STAThread]

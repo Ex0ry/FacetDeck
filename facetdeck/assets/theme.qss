@@ -1,6 +1,8 @@
 QWidget { background: #10141a; color: #e5eaf2; font: 10pt "Segoe UI"; }
 QWidget#header, QWidget#header QLabel { background: #171c24; }
 QWidget#header { border-bottom: 1px solid #2a303b; }
+QWidget#releaseNotice { background:#312822; border-bottom:1px solid #614330; }
+QWidget#releaseNotice QLabel { background:transparent; color:#ffdbbf; font-weight:600; }
 QLabel#brand { font: 600 14pt "Segoe UI"; color: #f3f6fa; }
 QLabel#caption { color:#8f9cad; font: 9pt "Segoe UI"; }
 QPushButton { background:transparent; border:1px solid transparent; padding:7px 12px; border-radius:7px; color:#c0ccdb; }

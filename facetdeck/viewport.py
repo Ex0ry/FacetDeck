@@ -293,6 +293,7 @@ class View(QOpenGLWidget):
         self.rot = QQuaternion.fromEulerAngles(
             *{
                 "Iso": (-57, 0, -36),
+                "samples": (-47, 0, -26),
                 "Oben": (0, 0, 0),
                 "Vorne": (-90, 0, 0),
                 "Rechts": (-90, 0, -90),

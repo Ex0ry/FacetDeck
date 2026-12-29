@@ -44,6 +44,10 @@ class Task(QThread):
                 from facetdeck.models import split_parts
 
                 self.result.emit(split_parts(self.model), "")
+            elif isinstance(self.action, tuple) and self.action[0] == "samples":
+                from facetdeck.fit_samples import build_samples
+
+                self.result.emit(build_samples(self.model, *self.action[1:], self.bed), "")
             elif isinstance(self.action, tuple) and self.action[0] == "slicer":
                 from facetdeck.slicers import launch
 
@@ -275,6 +279,8 @@ class Inspector(QWidget):
         button("Netz reparieren", self.repair)
         line()
         label("Druckvorbereitung", "subhead")
+        self.samples = button("Passprobe …", self.fit_samples, style="primary")
+        self.samples.setToolTip("Bereich ausschneiden und verschiedene Toleranzen testen.")
         self.auto = button("Drucklage optimieren", lambda: self.launch("orient"))
         self.auto.setToolTip("Ausrichtung nach Überhang, Auflage und Bauraum vergleichen.")
         self.merge = button("Tabs kombinieren", owner.combine_tabs)
@@ -435,6 +441,18 @@ class Inspector(QWidget):
             self.gap = gap
             self.launch("pack")
 
+    def fit_samples(self):
+        from facetdeck.fit_dialog import FitDialog
+
+        item = self.owner.items[self.owner.active]
+        dialog = FitDialog(self.owner, item["model"])
+        if (
+            dialog.exec() == QDialog.Accepted
+            and self.owner.items.get(self.owner.active) is item
+        ):
+            self.launch(("samples", *dialog.parameters()))
+        dialog.deleteLater()
+
     def slicer_menu(self):
         from facetdeck.slicers import discover
         from facetdeck.viewer import SETTINGS
@@ -516,10 +534,11 @@ class Inspector(QWidget):
 
     def save(self):
         src = Path(self.owner.active)
+        suggested = self.owner.items[self.owner.active].get("title", src.stem + "-print.stl")
         dest, _ = QFileDialog.getSaveFileName(
             self,
             tr("STL-Kopie speichern"),
-            str(src.with_name(src.stem + "-print.stl")),
+            str(src.with_name(suggested)),
             "STL (*.stl)",
         )
         if dest:
@@ -533,6 +552,7 @@ class Inspector(QWidget):
         if self.task or self.owner.active not in self.owner.items:
             return
         self.task = Task(self.owner.items[self.owner.active], action)
+        self.task.source = self.owner.active
         self.task.bed = self.bedsize.copy()
         self.task.gap = self.gap if action == "pack" else 0
         self.task.result.connect(self.receive)
@@ -562,6 +582,11 @@ class Inspector(QWidget):
             state["offsets"] = [(0.0, 0.0, 0.0)] * len(groups)
             item.update(source_model=model, groups=groups, modified=True)
             self.owner.apply_parts(item)
+        elif isinstance(self.task.action, tuple) and self.task.action[0] == "samples":
+            source = self.task.source
+            stem = Path(item.get("title", source)).stem
+            self.owner.add_plate(*result, stem + "-" + tr("Passprobe"), source, 0, "samples")
+            item["notice"] = ""
         elif isinstance(self.task.action, tuple):
             item["notice"] = "Slicer gestartet"
         elif result is None:

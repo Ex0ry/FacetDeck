@@ -1,6 +1,6 @@
 [project]
 name = "facetdeck"
-version = "0.1.2"
+version = "0.2.0"
 description = "Local Windows CAD and mesh viewer with 3D print inspection"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
@@ -9,6 +9,7 @@ dependencies = [
     "cadquery-ocp-proxy==7.9.3.1.1",
     "defusedxml==0.7.1",
     "lxml==6.2.1",
+    "manifold3d==4.0.0",
     "mapbox-earcut==2.1.0",
     "networkx==3.7",
     "numpy==2.5.5",

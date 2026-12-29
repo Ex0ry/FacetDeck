@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+### Print a fit test
+
+Select **3D print → Tools → Fit test** and draw a rectangle around a hole, slot or connector. Choose the cutting depth and compare up to three clearances alongside an optional original-size reference. Each sample can carry an engraved breakaway tab. Save the new plate as an STL or open it in your slicer.
+
+The defaults are +0.10, +0.20 and +0.30 mm per side. Positive values enlarge openings and reduce outer dimensions. Use a closed mesh. With nonzero clearance, sloped walls are approximated in layers up to 0.1 mm high.
+
+### Get notified about new releases
+
+FacetDeck checks GitHub for stable releases shortly after startup and hourly while open. Use the three-dot menu to check manually or disable automatic checks. Your models stay local. You choose when to download and install an update.
+
+**Upgrading from 0.1.x?** Download the Windows setup below and run it in your existing installation folder, or extract the portable ZIP into a new folder. Update notifications start with this version.
+
 ## 0.1.2
 
 - Choose **Keyboard shortcuts** in the three-dot menu to remap 19 commands. Conflicts are flagged before saving. Clear a shortcut or restore the defaults in one click.

@@ -230,6 +230,9 @@ class Window(QWidget):
         self.items = {}
         self.jobs = []
         self.reader = None
+        from facetdeck.updates import Updates
+
+        self.updates = Updates(self, SETTINGS)
         for key, fn, label in [
             ("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex()), "Tab schließen"),
             ("Ctrl+Tab", self.next_tab, "Nächster Tab"),
@@ -265,6 +268,7 @@ class Window(QWidget):
         if not initial:
             SETTINGS.setValue("language", code)
         i18n.retranslate(self)
+        self.updates.retranslate()
         self.update_shortcuts()
         if not self.active:
             self.idle()
@@ -310,6 +314,8 @@ class Window(QWidget):
             action.triggered.connect(lambda checked=False, c=code: self.change_language(c))
         m.addAction(tr("Tastenkürzel"), self.edit_shortcuts)
         m.addAction(tr("Standard-Apps …"), self.defaults)
+        m.addSeparator()
+        self.updates.add_menu(m)
         m.addSeparator()
         for key, label, callback in [
             ("F5", "Neu laden", self.reload),
@@ -412,7 +418,8 @@ class Window(QWidget):
             or QMessageBox.question(
                 self,
                 tr("Vorschau verwerfen"),
-                Path(path).name + tr(" enthält Änderungen. Vorschau verwerfen?"),
+                self.items[path].get("title", Path(path).name)
+                + tr(" enthält Änderungen. Vorschau verwerfen?"),
             )
             == QMessageBox.Yes
         )
@@ -448,8 +455,8 @@ class Window(QWidget):
             self.idle()
             return
         path = self.active
-        self.setWindowTitle(Path(path).name + "  ·  FacetDeck")
         item = self.items[path]
+        self.setWindowTitle(item.get("title", Path(path).name) + "  ·  FacetDeck")
         item["used"] = time.monotonic()
         if "model" in item:
             self.display()
@@ -560,7 +567,7 @@ class Window(QWidget):
             self.view.rot, self.view.zoom, self.view.pan, self.view.wire = item["camera"]
         else:
             self.view.wire = False
-            self.view.home()
+            self.view.home(item.get("initial_view", "Iso"))
         self.select_mode(item.get("mode", "solid"))
         self.view.update()
         self.update_info()
@@ -643,8 +650,6 @@ class Window(QWidget):
         ]
         if len(loaded) < 2:
             return
-        from uuid import uuid4
-
         try:
             model, groups = combine(
                 [m for _, m in loaded], [Path(name).stem for name, _ in loaded]
@@ -652,24 +657,34 @@ class Window(QWidget):
         except ValueError as exc:
             QMessageBox.warning(self, "FacetDeck", tr(str(exc)))
             return
-        token = str(Path(self.active).parent / ("FacetDeck-" + uuid4().hex + ".stl"))
+        self.add_plate(model, groups, tr("Druckbett"), self.active, 1)
+
+    def add_plate(self, model, groups, title, source, page, initial_view="Iso"):
+        from uuid import uuid4
+
+        token = str(Path(source).parent / ("FacetDeck-" + uuid4().hex + ".stl"))
         self.items[token] = {
             "model": model,
             "source_model": model,
             "groups": groups,
             "virtual": True,
+            "title": title + ".stl",
+            "initial_view": initial_view,
             "used": time.monotonic(),
             "modified": True,
         }
         self.tabs.blockSignals(True)
-        i = self.tabs.addTab(tr("Druckbett") + ".stl")
+        i = self.tabs.addTab((title + ".stl").replace("&", "&&"))
         self.tabs.setTabData(i, token)
+        if source != self.active:
+            self.tabs.blockSignals(False)
+            return
         self.tabs.setCurrentIndex(i)
         self.tabs.blockSignals(False)
         self.switch(i)
         self.print_mode.setChecked(True)
         self.print_toggle()
-        self.panel.page(1)
+        self.panel.page(page)
 
     def zoom(self, factor):
         if self.view:
@@ -752,6 +767,7 @@ def main():
         raise RuntimeError(server.errorString())
     win.show()
     QTimer.singleShot(0, lambda: win.open(path))
+    QTimer.singleShot(3000, win.updates.start)
     app.exec()
 
 

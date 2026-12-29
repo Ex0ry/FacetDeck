@@ -6,6 +6,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("FacetDeck")]
 [assembly: AssemblyProduct("FacetDeck")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 class StoreLauncher {
     [STAThread]

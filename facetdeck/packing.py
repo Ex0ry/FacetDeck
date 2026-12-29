@@ -87,7 +87,7 @@ def _arrange(parts, width, depth, gap, by_area, bottom_first):
     return result
 
 
-def pack(model, groups, visible, bedsize, gap):
+def pack(model, groups, visible, bedsize, gap, *, prefer_row=False):
     """Align visible parts on Z=0 using XY envelopes and gap on all four borders.
 
     The output is recentered as a whole; hidden geometry retains its source pose in
@@ -128,12 +128,29 @@ def pack(model, groups, visible, bedsize, gap):
     depth -= 2 * gap
     if width <= 0 or depth <= 0:
         raise ValueError(NO_FIT)
-    for by_area, bottom_first in ((True, False), (False, False), (True, True), (False, True)):
-        result = _arrange(parts, width, depth, gap, by_area, bottom_first)
-        if result is not None:
-            break
+    if (
+        prefer_row
+        and sum(w + gap for w, _ in parts.values()) <= width + gap + 1e-5
+        and max(h for _, h in parts.values()) <= depth + 1e-5
+    ):
+        # A series of labeled samples reads left to right with the tabs facing forward.
+        result = {}
+        x = 0.0
+        for i, (w, _) in parts.items():
+            result[i] = (False, x, 0.0)
+            x += w + gap
     else:
-        raise ValueError(NO_FIT)
+        for by_area, bottom_first in (
+            (True, False),
+            (False, False),
+            (True, True),
+            (False, True),
+        ):
+            result = _arrange(parts, width, depth, gap, by_area, bottom_first)
+            if result is not None:
+                break
+        else:
+            raise ValueError(NO_FIT)
     for i, (turn, x, y) in result.items():
         _, start, stop = groups[i]
         block = points[start:stop]

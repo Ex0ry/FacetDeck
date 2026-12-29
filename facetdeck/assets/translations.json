@@ -778,5 +778,170 @@
     "en": "Full screen",
     "es": "Pantalla completa",
     "fr": "Plein écran"
+  },
+  "Passprobe": {
+    "en": "Fit test",
+    "es": "Prueba de ajuste",
+    "fr": "Test d’ajustement"
+  },
+  "Passprobe …": {
+    "en": "Fit test…",
+    "es": "Prueba de ajuste…",
+    "fr": "Test d’ajustement…"
+  },
+  "Bereich ausschneiden und verschiedene Toleranzen testen.": {
+    "en": "Cut out a region and test different clearances.",
+    "es": "Recorta una zona y prueba distintas holguras.",
+    "fr": "Découpez une zone et testez différents jeux."
+  },
+  "Zurücksetzen": {
+    "en": "Reset",
+    "es": "Restablecer",
+    "fr": "Réinitialiser"
+  },
+  "Links aufziehen  ·  Rechts verschieben  ·  Rad zoomen": {
+    "en": "Left drag to select  ·  Right drag to pan  ·  Wheel to zoom",
+    "es": "Arrastra para seleccionar  ·  Botón derecho para mover  ·  Rueda para zoom",
+    "fr": "Clic gauche pour sélectionner  ·  Clic droit pour déplacer  ·  Molette pour zoomer"
+  },
+  "Rechteck auf dem Modell aufziehen. Die gewählte Ansicht liegt beim Druck oben.": {
+    "en": "Drag a rectangle on the model. The selected view faces up when printed.",
+    "es": "Dibuja un rectángulo en el modelo. La vista elegida quedará hacia arriba al imprimir.",
+    "fr": "Tracez un rectangle sur le modèle. La vue choisie sera orientée vers le haut à l’impression."
+  },
+  "Tiefe ab Vorderseite": {
+    "en": "Depth from the front",
+    "es": "Profundidad desde el frente",
+    "fr": "Profondeur depuis l’avant"
+  },
+  "Starttiefe": {
+    "en": "Start depth",
+    "es": "Profundidad inicial",
+    "fr": "Profondeur de départ"
+  },
+  "Endtiefe": {
+    "en": "End depth",
+    "es": "Profundidad final",
+    "fr": "Profondeur finale"
+  },
+  "Spiel pro Seite": {
+    "en": "Clearance per side",
+    "es": "Holgura por lado",
+    "fr": "Jeu par côté"
+  },
+  "Positive Werte erweitern Öffnungen und verkleinern Außenmaße.": {
+    "en": "Positive values widen openings and reduce outer dimensions.",
+    "es": "Los valores positivos amplían los huecos y reducen las medidas exteriores.",
+    "fr": "Les valeurs positives agrandissent les ouvertures et réduisent les dimensions extérieures."
+  },
+  "Variante {n}": {
+    "en": "Sample {n}",
+    "es": "Muestra {n}",
+    "fr": "Essai {n}"
+  },
+  "Originalmaß hinzufügen": {
+    "en": "Include original size",
+    "es": "Incluir tamaño original",
+    "fr": "Inclure la taille d’origine"
+  },
+  "Gravur auf Abreißlasche": {
+    "en": "Engrave breakaway tabs",
+    "es": "Grabar pestañas separables",
+    "fr": "Graver les languettes détachables"
+  },
+  "Bei Spiel werden Schrägen in Schritten bis 0,1 mm nachgebildet.": {
+    "en": "For nonzero clearance, sloped walls use steps up to 0.1 mm high.",
+    "es": "Con holgura, las pendientes usan capas de hasta 0,1 mm.",
+    "fr": "Avec du jeu, les pentes sont reproduites par couches de 0,1 mm maximum."
+  },
+  "Passprobe erstellen": {
+    "en": "Create fit test",
+    "es": "Crear prueba de ajuste",
+    "fr": "Créer le test"
+  },
+  "Bereich und Tiefe prüfen.": {
+    "en": "Check the area and depth.",
+    "es": "Comprueba la zona y la profundidad.",
+    "fr": "Vérifiez la zone et la profondeur."
+  },
+  "Mindestens eine Variante wählen. Werte dürfen sich nicht wiederholen.": {
+    "en": "Select at least one sample. Use distinct values.",
+    "es": "Elige al menos una muestra. No repitas valores.",
+    "fr": "Choisissez au moins un essai. Utilisez des valeurs différentes."
+  },
+  "Bitte einen gültigen Bereich und unterschiedliche Toleranzen wählen.": {
+    "en": "Choose a valid region and distinct clearances.",
+    "es": "Elige una zona válida y holguras distintas.",
+    "fr": "Choisissez une zone valide et des jeux distincts."
+  },
+  "Die Passprobe braucht ein geschlossenes Netz. Bitte zuerst das Netz prüfen.": {
+    "en": "Fit tests need a closed mesh. Check the mesh first.",
+    "es": "Se necesita una malla cerrada. Comprueba la malla primero.",
+    "fr": "Le test nécessite un maillage fermé. Vérifiez le maillage au préalable."
+  },
+  "Der Ausschnitt enthält kein Volumen. Bereich oder Tiefe ändern.": {
+    "en": "The cutout is empty. Change the area or depth.",
+    "es": "El recorte está vacío. Cambia la zona o la profundidad.",
+    "fr": "La découpe est vide. Modifiez la zone ou la profondeur."
+  },
+  "Die Toleranz entfernt eine Wand oder Öffnung. Bitte einen kleineren Wert wählen.": {
+    "en": "This clearance removes a wall or opening. Choose a smaller adjustment.",
+    "es": "La holgura elimina una pared o abertura. Prueba un ajuste menor.",
+    "fr": "Ce jeu supprime une paroi ou une ouverture. Réduisez le décalage."
+  },
+  "Zu viele Schichten für die Passprobe. Bitte die Schnitttiefe reduzieren.": {
+    "en": "Too many layers for this test. Reduce the cut depth.",
+    "es": "Demasiadas capas. Reduce la profundidad de corte.",
+    "fr": "Trop de couches pour ce test. Réduisez la profondeur de coupe."
+  },
+  "Die Lasche lässt sich nicht anbringen. Bitte die Gravur ausschalten.": {
+    "en": "The tab cannot be attached. Turn off engraving.",
+    "es": "No se puede fijar la pestaña. Desactiva el grabado.",
+    "fr": "La languette ne peut pas être fixée. Désactivez la gravure."
+  },
+  "Keine geschlossene Passprobe erzeugt. Bitte den Ausschnitt ändern.": {
+    "en": "The test mesh could not be closed. Try a different region.",
+    "es": "No se pudo cerrar la malla de prueba. Cambia la zona.",
+    "fr": "Impossible de fermer le maillage du test. Modifiez la zone."
+  },
+  "Nach Updates suchen": {
+    "en": "Check for updates",
+    "fr": "Rechercher des mises à jour",
+    "es": "Buscar actualizaciones"
+  },
+  "Automatisch nach Updates suchen": {
+    "en": "Automatically check for updates",
+    "fr": "Rechercher automatiquement les mises à jour",
+    "es": "Buscar actualizaciones automáticamente"
+  },
+  "Suche nach Updates …": {
+    "en": "Checking for updates…",
+    "fr": "Recherche de mises à jour…",
+    "es": "Buscando actualizaciones…"
+  },
+  "FacetDeck {version} ist verfügbar.": {
+    "en": "FacetDeck {version} is available.",
+    "fr": "FacetDeck {version} est disponible.",
+    "es": "FacetDeck {version} está disponible."
+  },
+  "FacetDeck ist auf dem neuesten Stand.": {
+    "en": "FacetDeck is up to date.",
+    "fr": "FacetDeck est à jour.",
+    "es": "FacetDeck está actualizado."
+  },
+  "Update-Prüfung fehlgeschlagen. Bitte versuche es später erneut.": {
+    "en": "Update check failed. Please try again later.",
+    "fr": "Échec de la recherche de mises à jour. Réessayez plus tard.",
+    "es": "Error al buscar actualizaciones. Inténtalo más tarde."
+  },
+  "Download auf GitHub": {
+    "en": "Download on GitHub",
+    "fr": "Télécharger sur GitHub",
+    "es": "Descargar en GitHub"
+  },
+  "Schließen": {
+    "en": "Close",
+    "fr": "Fermer",
+    "es": "Cerrar"
   }
 }

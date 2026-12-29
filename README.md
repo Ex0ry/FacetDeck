@@ -17,6 +17,22 @@ FacetDeck is a local 3D viewer for Windows x64. Open CAD parts and triangle mesh
 3. With multiple parts in one view, use **Material** to isolate, hide, color or align individual parts. **Tools** combines loaded tabs on a new plate, compares print orientations and arranges parts with clearance. Review the result before slicing.
 4. Choose **Open in slicer** to send the visible geometry as an STL copy. Pick an installed slicer or browse to its local executable. Colors and source assembly metadata are absent from STL.
 
+## Print a fit test
+
+1. Open a closed mesh and choose **3D print → Tools → Fit test**. Select the top, front or right view. The selected face of the cutout will point up on the bed.
+2. Drag a rectangle around the feature. Set the start and end depths in millimetres from the front of the model in this view. The cut extends through the entire model by default. Leave enough material around an opening for the largest clearance.
+3. Choose up to three distinct clearances from −1.00 to +1.00 mm and optionally include the original size. The default samples use +0.10, +0.20 and +0.30 mm **per side**. On a vertical 8 mm bore, +0.10 mm produces an approximately 8.20 mm bore. Outer walls move inward by the same amount per side. Negative values reverse the effect.
+4. Choose **Create fit test**. FacetDeck closes the cut faces and arranges the samples on a new plate, leaving the source tab intact. The optional breakaway tabs carry the engraved values in millimetres. Remove the tab before checking an adjacent mating surface.
+5. Inspect the new tab, then choose **Open in slicer** or **Save STL copy**. To export a single variant, isolate it under **Material**.
+
+Zero clearance preserves the cropped surfaces. For nonzero clearance, FacetDeck offsets all contours in the selected plane, including the cut edges. Slopes are approximated with steps up to 0.1 mm high. Reduce the depth or choose another view for complex slopes. Review thin walls, separate pieces, support needs and label placement in your slicer.
+
+## Check for updates
+
+FacetDeck checks the public [GitHub releases](https://github.com/Ex0ry/FacetDeck/releases) shortly after launch and hourly while open. A banner links to the newer stable release. Closing it dismisses that version. Choose **••• → Check for updates** to check again or turn off **Automatically check for updates** to keep checks manual.
+
+The check requests public release metadata from `api.github.com`. It sends no models, local paths or recent files. Automatic failures are silent, and the viewer works offline. You choose whether to download and install an update.
+
 ## Install on Windows
 
 ### Setup wizard

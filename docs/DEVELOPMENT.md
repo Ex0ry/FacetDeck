@@ -10,6 +10,8 @@ Follow the [source setup](../README.md#run-from-source) in a separate clone. Use
 | `facetdeck/models.py`, `facetdeck/assets/formats.txt` | CAD tessellation, scene transforms, mesh loading and registered extensions |
 | `facetdeck/viewport.py` | OpenGL buffers, shading, overlays and camera input |
 | `facetdeck/inspector.py`, `facetdeck/printing.py` | Inspection controls, background mesh operations, orientation and STL copies |
+| `facetdeck/fit_dialog.py`, `facetdeck/fit_samples.py` | Orthographic region selection, solid cuts, planar clearance offsets and engraved tabs |
+| `facetdeck/updates.py` | Asynchronous stable release checks, notification and dismissal settings |
 | `facetdeck/assembly.py`, `facetdeck/packing.py`, `facetdeck/materials.py` | Part transforms, print-bed layout and filament appearance |
 | `facetdeck/slicers.py` | Local slicer discovery and process arguments |
 | `facetdeck/i18n.py`, `facetdeck/assets/translations.json` | German source text, English, Spanish and French translations and locale formatting |
@@ -26,16 +28,21 @@ uv run --locked ruff format --check facetdeck tests tools
 uv run --locked -m tests.test_languages
 uv run --locked -m tests.test_models
 uv run --locked -m tests.test_printing
+uv run --locked -m tests.test_fit_samples
+uv run --locked -m tests.test_updates
 uv run --locked -m tests.test_slicers
 uv run --locked -m tests.test_materials
 uv run --locked -m tests.test_assembly
 uv run --locked -m tests.test_packing
 uv run --locked -m tests.test_view
+uv run --locked -m tests.test_fit_ui
 ```
 
 Use a synthetic file with a known size. Check its dimensions before and after import, then rotate it, switch tabs and return. Confirm the camera and edited geometry survive the switch. Try changing language with the inspector open. Verify the language persists after restart and that localized labels leave model paths untouched.
 
 For print work, inspect the overhang overlay with consistent normals. The fit estimate uses a rectangular bed and current model extents. Packing uses bounding rectangles, so a failed placement can still have a valid arrangement. Orientation searches a finite set of directions. Neither check simulates support, infill, adhesion or toolpaths. Repair attempts to triangulate simple planar boundary loops of up to 4096 vertices. Review intentional openings after repair. STL export shifts the lowest point to Z=0. Reimport a disposable copy to verify dimensions and placement. Keep source geometry separate.
+
+The fit-test suite checks per-side clearances, connected solids, closed caps, engraving and an STL round trip. The OpenGL interaction test stages a local copy with a mocked slicer in a temporary directory. Set `FACETDECK_TEST_IMAGES` to an existing scratch folder to inspect the selection, plate and synthetic notification. The update suite uses temporary settings and simulated replies. Keep the GitHub request out of window construction so unrelated UI tests stay offline.
 
 ## Startup and rendering
 
