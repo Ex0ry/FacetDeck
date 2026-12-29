@@ -30,6 +30,8 @@ https://github.com/user-attachments/assets/52f043a4-5fb1-44a3-8a7d-31a2f75c5c67
 
 ## Print a fit test
 
+https://github.com/user-attachments/assets/dd9ee94b-083f-41aa-b004-9ae8faaab8c4
+
 1. Open a closed mesh and choose **3D print → Tools → Fit test**. Select the top, front or right view. The selected face of the cutout will point up on the bed.
 2. Drag a rectangle around the feature. Set the start and end depths in millimetres from the front of the model in this view. The cut extends through the entire model by default. Leave enough material around an opening for the largest clearance.
 3. Choose up to three distinct clearances from −1.00 to +1.00 mm and optionally include the original size. The default samples use +0.10, +0.20 and +0.30 mm **per side**. On a vertical 8 mm bore, +0.10 mm produces an approximately 8.20 mm bore. Outer walls move inward by the same amount per side. Negative values reverse the effect.
