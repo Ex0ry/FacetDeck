@@ -28,12 +28,14 @@ from facetdeck.materials import Materials, state_for
 
 class Task(QThread):
     result = Signal(object, str)
+    progress = Signal(int)
 
     def __init__(self, item, action):
         super().__init__()
         self.item = item
         self.model = item["model"]
         self.action = action
+        self.percent = 0
         self.angle = item.get("angle", 45)
 
     def run(self):
@@ -69,7 +71,7 @@ class Task(QThread):
                 ) as copy:
                     dest = Path(copy.name)
                 try:
-                    export_stl(self.model, dest)
+                    export_stl(self.model, dest, self.progress.emit)
                     launch(exe, dest)
                 except (ValueError, OSError):
                     dest.unlink(missing_ok=True)
@@ -89,7 +91,7 @@ class Task(QThread):
                     "",
                 )
             elif isinstance(self.action, Path):
-                export_stl(self.model, self.action)
+                export_stl(self.model, self.action, self.progress.emit)
                 self.result.emit(None, "")
             else:
                 self.result.emit(process(self.model, self.action, self.angle, self.bed), "")
@@ -354,7 +356,7 @@ class Inspector(QWidget):
         self.owner.view.update()
         self.undo.setEnabled(bool(item.get("history")))
         self.status.setText(
-            tr("In Bearbeitung …")
+            self.task_status()
             if self.task
             else tr(item.get("notice", "")) + item.get("saved_name", "")
         )
@@ -548,6 +550,20 @@ class Inspector(QWidget):
                 return
             self.launch(path)
 
+    def task_status(self):
+        action = self.task.action
+        slicer = isinstance(action, tuple) and action[0] == "slicer"
+        if slicer and self.task.percent == 100:
+            return tr("Slicer wird gestartet …")
+        if slicer or isinstance(action, Path):
+            return tr("STL wird erstellt …") + f" {self.task.percent} %"
+        return tr("In Bearbeitung …")
+
+    def export_progress(self, percent):
+        if self.task and self.task.percent != percent:
+            self.task.percent = percent
+            self.status.setText(self.task_status())
+
     def launch(self, action):
         if self.task or self.owner.active not in self.owner.items:
             return
@@ -555,6 +571,7 @@ class Inspector(QWidget):
         self.task.source = self.owner.active
         self.task.bed = self.bedsize.copy()
         self.task.gap = self.gap if action == "pack" else 0
+        self.task.progress.connect(self.export_progress)
         self.task.result.connect(self.receive)
         self.task.finished.connect(self.finished)
         self.refresh()

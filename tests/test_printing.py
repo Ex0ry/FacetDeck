@@ -98,6 +98,18 @@ def main():
         assert report["sealed"]
         np.testing.assert_allclose(restored[1], [15] * 3)
         np.testing.assert_allclose(report["volume"], 1.5**3)
+        # Cross a batch boundary and inspect the actual STL records.
+        large = prepare(trimesh.creation.icosphere(subdivisions=6).triangles, "stl")
+        original = large[0].copy()
+        progress = []
+        export_stl(large, path, progress.append)
+        assert progress == [80, 100]
+        np.testing.assert_array_equal(large[0], original)
+        result = trimesh.load_mesh(path, process=False)
+        expected = original[:, :, :3].astype(float) * large[1].max()
+        expected[:, :, 2] -= expected[:, :, 2].min()
+        np.testing.assert_allclose(result.triangles, expected, atol=1e-6)
+        np.testing.assert_allclose(result.face_normals, original[:, 0, 3:], atol=2e-5)
     print("Print checks passed.")
 
 

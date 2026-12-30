@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Faster STL export and slicer handoff
+
+**Open in slicer** and **Save STL copy** now write triangles in batches, skipping the vertex merge that slowed down large models. Both actions show the percentage of triangles written. Once the STL is ready, FacetDeck shows when it starts the slicer.
+
 ## 0.2.0
 
 ### Print a fit test

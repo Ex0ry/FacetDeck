@@ -86,6 +86,9 @@ def cad_triangles(path, ext, groups=None):
     return np.concatenate(parts)
 
 
+STL_RECORD = np.dtype([("normal", "<3f4"), ("points", "<f4", (3, 3)), ("flags", "<u2")])
+
+
 def binary_stl(path):
     # A binary STL contains a fixed-size header and packed 50-byte records.
     with path.open("rb") as stream:
@@ -95,7 +98,7 @@ def binary_stl(path):
             return None
         records = np.fromfile(
             stream,
-            dtype=[("normal", "<3f4"), ("points", "<f4", (3, 3)), ("flags", "<u2")],
+            dtype=STL_RECORD,
             count=count,
         )
         return records["points"]

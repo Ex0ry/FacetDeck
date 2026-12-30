@@ -6,10 +6,13 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-import trimesh
+
+from facetdeck.models import STL_RECORD
 
 
 def mesh_of(model):
+    import trimesh
+
     data, size, _ = model
     points = data[:, :, :3].reshape(-1, 3).astype(float) * size.max()
     faces = np.arange(len(points)).reshape(-1, 3)
@@ -55,6 +58,8 @@ def candidates(mesh):
 
 def orient(mesh, threshold, bed=None):
     """Pick a feasible print pose, then prioritize low overhang, contact and height."""
+    import trimesh
+
     best = None
     for label, down in candidates(mesh):
         area, contact = score(mesh, down, threshold)
@@ -147,6 +152,8 @@ def cap_loops(mesh):
 
 
 def process(model, action, angle=45, bed=None):
+    import trimesh
+
     mesh = mesh_of(model)
     if action == "check":
         return model, report(mesh, angle)
@@ -175,14 +182,29 @@ def process(model, action, angle=45, bed=None):
     return result, stats
 
 
-def export_stl(model, path):
+def export_stl(model, path, progress=None):
+    """Stream the visible triangles directly. STL needs no shared vertex index."""
+    data, size, _ = model
+    scale = size.max()
+    floor = data[:, :, 2].min()
     path = Path(path)
-    mesh = mesh_of(model)
-    mesh.apply_translation([0, 0, -mesh.bounds[0, 2]])
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        name = Path(tmp.name)
-    try:
-        mesh.export(name, file_type="stl")
-        os.replace(name, path)
-    finally:
-        name.unlink(missing_ok=True)
+    chunk = 65536
+    records = np.zeros(min(chunk, len(data)), dtype=STL_RECORD)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete_on_close=False) as stream:
+        stream.write(bytes(80) + len(data).to_bytes(4, "little"))
+        for start in range(0, len(data), chunk):
+            block = data[start : start + chunk]
+            batch = records[: len(block)]
+            batch["normal"] = block[:, 0, 3:]
+            points = batch["points"]
+            points[:] = block[:, :, :3]
+            points[:, :, 2] -= floor
+            points *= scale
+            stream.write(batch)
+            done = start + len(block)
+            if progress is not None and done < len(data):
+                progress(100 * done // len(data))
+        stream.close()
+        os.replace(stream.name, path)
+    if progress is not None:
+        progress(100)

@@ -249,6 +249,16 @@
     "es": " · Revisar normales",
     "fr": " · Vérifier les normales"
   },
+  "STL wird erstellt …": {
+    "en": "Creating STL…",
+    "es": "Creando STL…",
+    "fr": "Création du STL…"
+  },
+  "Slicer wird gestartet …": {
+    "en": "Starting slicer…",
+    "es": "Iniciando laminador…",
+    "fr": "Démarrage du trancheur…"
+  },
   "In Bearbeitung …": {
     "en": "Processing…",
     "es": "Procesando…",
