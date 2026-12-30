@@ -1,4 +1,29 @@
 {
+  "Ordner": {
+    "en": "Folder",
+    "es": "Carpeta",
+    "fr": "Dossier"
+  },
+  "Ansicht halten": {
+    "en": "Keep view",
+    "es": "Mantener vista",
+    "fr": "Garder la vue"
+  },
+  "Blickwinkel, Zoom und Verschiebung beim Dateiwechsel beibehalten": {
+    "en": "Keep rotation, zoom and pan when switching files",
+    "es": "Mantener la rotación, el zoom y el desplazamiento al cambiar de archivo",
+    "fr": "Conserver la rotation, le zoom et le cadrage en changeant de fichier"
+  },
+  "Vorherige Datei im Ordner": {
+    "en": "Previous file in folder",
+    "es": "Archivo anterior en la carpeta",
+    "fr": "Fichier précédent du dossier"
+  },
+  "Nächste Datei im Ordner": {
+    "en": "Next file in folder",
+    "es": "Archivo siguiente en la carpeta",
+    "fr": "Fichier suivant du dossier"
+  },
   "Öffnen": {
     "en": "Open",
     "es": "Abrir",

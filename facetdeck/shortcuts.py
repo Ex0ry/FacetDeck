@@ -30,6 +30,11 @@ class Shortcuts(QObject):
 
     def add(self, key, callback, label, button=None):
         sequence = QKeySequence(self.settings.value(_setting(key), key, type=str))
+        # A newly introduced default must not shadow a user's existing binding.
+        if not self.settings.contains(_setting(key)) and any(
+            sequence == binding[0].key() for binding in self.bindings.values()
+        ):
+            sequence = QKeySequence()
         shortcut = QShortcut(sequence, self.parent(), activated=callback)
         self.bindings[key] = (shortcut, label, button)
         self._tooltip(key)

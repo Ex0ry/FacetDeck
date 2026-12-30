@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+### Browse and compare model revisions
+
+Use the left and right arrow keys or the folder controls to move between supported files. FacetDeck prepares nearby local files in the background. Turn on **Keep view** to compare revisions from the same angle, zoom and pan. Edited previews stay open in their own tabs.
+
+When opening multiple tabs, FacetDeck prioritizes the visible model. Selecting another waiting tab moves it to the front of the queue. Each tab shows whether its file is waiting, loading or failed to open.
+
 ## 0.4.0
 
 ### Open several files in one window

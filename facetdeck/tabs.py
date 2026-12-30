@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -112,6 +112,7 @@ class Close(QAbstractButton):
 class ModelTabs(QTabBar):
     def __init__(self):
         super().__init__()
+        self._load_states = {}
         self.setDrawBase(False)
         self.setUsesScrollButtons(True)
         self.setMouseTracking(True)
@@ -120,6 +121,18 @@ class ModelTabs(QTabBar):
         self.setStyleSheet(
             "QTabBar::tab {padding: 0 10px; margin:0; border:0;} QToolButton{background:#1d1e23; border:0;} QToolButton:hover{background:#34353b;}"
         )
+
+    def set_load_state(self, path, state):
+        if self._load_states.get(path) == state:
+            return
+        if state is None:
+            self._load_states.pop(path)
+        else:
+            self._load_states[path] = state
+        for i in range(self.count()):
+            if self.tabData(i) == path:
+                self.update(self.tabRect(i))
+                break
 
     def tabInserted(self, i):
         super().tabInserted(i)
@@ -183,8 +196,24 @@ class ModelTabs(QTabBar):
             p.setPen(Qt.NoPen)
             p.setBrush(QColor("#523b30" if active else "#303138"))
             p.drawRoundedRect(badge, 4, 4)
-            p.setPen(QColor("#ffc299" if active else "#b8b9c3"))
-            p.drawText(badge, Qt.AlignCenter, tag)
+            state = self._load_states.get(self.tabData(i))
+            if state == "waiting":
+                p.setBrush(QColor("#b8b9c3"))
+                for offset in (-5, 0, 5):
+                    p.drawEllipse(badge.center() + QPointF(offset, 0), 1.4, 1.4)
+            elif state == "loading":
+                p.setPen(QPen(QColor("#ffb581"), 2, Qt.SolidLine, Qt.RoundCap))
+                ring = QRectF(0, 0, 10, 10)
+                ring.moveCenter(badge.center())
+                p.drawArc(ring, 0, 270 * 16)
+            elif state == "error":
+                p.setPen(QPen(QColor("#ff9898"), 2, Qt.SolidLine, Qt.RoundCap))
+                center = badge.center()
+                p.drawLine(center - QPointF(0, 5), center + QPointF(0, 1))
+                p.drawPoint(center + QPointF(0, 5))
+            else:
+                p.setPen(QColor("#ffc299" if active else "#b8b9c3"))
+                p.drawText(badge, Qt.AlignCenter, tag)
             p.setFont(QFont("Segoe UI", 10, QFont.DemiBold if active else QFont.Normal))
             p.setPen(QColor("#fafafc" if active else "#b9bbc4"))
             text = box.adjusted(width + 20, 0, -38, 0)

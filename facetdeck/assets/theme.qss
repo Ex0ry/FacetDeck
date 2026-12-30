@@ -21,6 +21,13 @@ QMenu::item {padding:8px 16px;border-radius:4px}
 QLabel#status {color:#b3c2d3;font:9pt 'Segoe UI'}
 QWidget#footer, QWidget#footer QLabel {background:#171c24}
 QWidget#footer {border-top:1px solid #2a303b}
+QWidget#footer QPushButton {font:9pt "Segoe UI";padding:3px 9px;border-radius:5px;}
+QWidget#footer QPushButton#folderArrow {background:#292a31;color:#e5e6ed;font:12pt "Segoe UI Symbol";padding:0 5px;min-width:22px;min-height:23px;}
+QWidget#footer QPushButton#folderArrow:hover {background:#40352f;color:#ffc398;}
+QWidget#footer QPushButton#folderArrow:disabled {background:transparent;color:#626470;}
+QWidget#footer QLabel#caption {color:#b5b6c0;padding:0 4px;}
+QWidget#footer QPushButton#holdView {border:1px solid #404149;margin-left:6px;}
+QWidget#footer QPushButton#holdView:checked {background:#503425;border-color:#956044;color:#ffc398;}
 QWidget#views {background:#1b222c;border:1px solid #333d49;border-radius:10px;}
 QWidget#views QPushButton {font:9pt "Segoe UI";padding:6px 12px}
 QWidget#views QPushButton:checked {font-weight:600}

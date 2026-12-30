@@ -7,6 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import (
     QLocale,
     QLockFile,
+    QPointF,
     QSettings,
     QStandardPaths,
     Qt,
@@ -14,13 +15,18 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QIcon, QSurfaceFormat
+from PySide6.QtGui import QIcon, QQuaternion, QSurfaceFormat
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QAbstractSlider,
+    QAbstractSpinBox,
     QApplication,
+    QComboBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMenu,
     QMessageBox,
     QPushButton,
@@ -30,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from facetdeck import __version__, i18n
+from facetdeck.browse import Folder, file_stamp
 from facetdeck.i18n import number, tr
 from facetdeck.shortcuts import Shortcuts
 
@@ -54,12 +61,16 @@ def error(*args):
 class Reader(QThread):
     done = Signal(str, object, str)
 
-    def __init__(self, path, sources, bedsize, first=None):
+    def __init__(self, path, item, bedsize, cached=None):
         super().__init__()
         self.path = path
-        self.sources = sources
+        self.item = item
+        self.sources = item.get("sources")
         self.bedsize = bedsize
-        self.first = first
+        self.first = item.pop("first", None)
+        self.cached = cached
+        self.stamp = None
+        self.cancelled = False
         self.transfer_to = None
 
     def run(self):
@@ -68,7 +79,11 @@ class Reader(QThread):
             from facetdeck.models import MAX_PARTS, load, load_parts
 
             if not self.sources:
-                result = load_parts(Path(self.path))
+                self.stamp = file_stamp(self.path)
+                if self.cached and self.cached[0] == self.stamp:
+                    result = self.cached[1]
+                else:
+                    result = load_parts(Path(self.path))
             else:
                 from facetdeck.packing import file_plate
 
@@ -79,10 +94,12 @@ class Reader(QThread):
                 models = [self.first] if self.first is not None else []
                 for source in self.sources[len(models) :]:
                     if self.isInterruptionRequested():
+                        self.cancelled = True
                         return
                     models.append(load(Path(source)))
                 source = None
                 if self.isInterruptionRequested():
+                    self.cancelled = True
                     return
                 result = file_plate(models, [Path(p).stem for p in self.sources], self.bedsize)
             self.done.emit(self.path, result, "")
@@ -245,9 +262,30 @@ class Window(QWidget):
         self.info.setObjectName("status")
         self.info.setTextFormat(Qt.PlainText)
         footer.addWidget(self.info, 1)
-        hint = QLabel("Links drehen     ·     Rechts verschieben     ·     Rad zoomen")
-        hint.setObjectName("caption")
-        footer.addWidget(hint)
+        self.hint = QLabel("Links drehen     ·     Rechts verschieben     ·     Rad zoomen")
+        self.hint.setObjectName("caption")
+        footer.addWidget(self.hint)
+        self.folder = Folder(self, TYPES)
+        self.folder.changed.connect(self.update_folder)
+        self.folder.navigate.connect(self.browse_to)
+        self.previous_file = QPushButton("←")
+        self.next_file = QPushButton("→")
+        self.folder_count = QLabel()
+        self.folder_count.setObjectName("caption")
+        self.folder_count.setAlignment(Qt.AlignCenter)
+        self.keep_view = QPushButton("Ansicht halten")
+        self.keep_view.setObjectName("holdView")
+        self.keep_view.setToolTip(
+            "Blickwinkel, Zoom und Verschiebung beim Dateiwechsel beibehalten"
+        )
+        self.keep_view.setCheckable(True)
+        self.keep_view.setChecked(SETTINGS.value("keep_view", False, type=bool))
+        self.keep_view.toggled.connect(self.toggle_keep_view)
+        self.shared_camera = None
+        for control in (self.previous_file, self.folder_count, self.next_file, self.keep_view):
+            footer.addWidget(control)
+            if control is not self.folder_count:
+                control.setCursor(Qt.PointingHandCursor)
         # Create the GL child before show(): adding the first GL widget later
         # makes Qt recreate the native window underneath the loading screen.
         from facetdeck.viewport import View
@@ -276,7 +314,43 @@ class Window(QWidget):
             ("Esc", self.escape, "Abbrechen / Vollbild verlassen"),
         ]:
             self.shortcuts.add(key, fn, label)
+        for key, arrow, step, label in [
+            ("Left", self.previous_file, -1, "Vorherige Datei im Ordner"),
+            ("Right", self.next_file, 1, "Nächste Datei im Ordner"),
+        ]:
+            arrow.setAccessibleName(label)
+            arrow.setObjectName("folderArrow")
+            arrow.clicked.connect(lambda checked=False, s=step: self.folder.move(s))
+            self.shortcuts.add(key, lambda s=step: self.folder.move(s), label, arrow)
+        QApplication.instance().focusChanged.connect(self.update_browse_keys)
         self.change_language(SETTINGS.value("language", "auto"), initial=True)
+
+    def toggle_keep_view(self, checked):
+        SETTINGS.setValue("keep_view", checked)
+        self.shared_camera = None
+
+    def update_browse_keys(self, *_):
+        focus = QApplication.focusWidget()
+        editing = isinstance(
+            focus, (QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QComboBox, QLineEdit)
+        )
+        for key in ("Left", "Right"):
+            self.shortcuts.bindings[key][0].setEnabled(bool(self.folder.path) and not editing)
+
+    def update_folder(self):
+        folder = self.folder
+        active = bool(folder.path)
+        self.hint.setVisible(not active)
+        self.keep_view.setVisible(active)
+        for widget in (self.previous_file, self.next_file, self.folder_count):
+            widget.setVisible(active and folder.position >= 0 and len(folder.files) > 1)
+        self.folder_count.setText(
+            f"{tr('Ordner')}   {folder.position + 1} / {len(folder.files)}"
+        )
+        self.folder_count.setToolTip(folder.directory or "")
+        self.previous_file.setEnabled(folder.position > 0)
+        self.next_file.setEnabled(0 <= folder.position < len(folder.files) - 1)
+        self.update_browse_keys()
 
     def update_shortcuts(self):
         from facetdeck.tabs import Close
@@ -305,6 +379,7 @@ class Window(QWidget):
         i18n.retranslate(self)
         self.updates.retranslate()
         self.update_shortcuts()
+        self.update_folder()
         if not self.active:
             self.idle()
         elif "model" in self.items[self.active]:
@@ -314,6 +389,9 @@ class Window(QWidget):
             self.switch(self.tabs.currentIndex())
 
     def idle(self):
+        self.folder.set_path(None)
+        self.shared_camera = None
+        self.update_folder()
         self.stack.setCurrentWidget(self.welcome)
         self.controls.hide()
         self.info.setText(tr("Bereit"))
@@ -383,8 +461,24 @@ class Window(QWidget):
                 if mode is None and previous in self.items:
                     self.tabs.setCurrentIndex(self.tab_index(previous))
         if mode == "tabs":
-            for path in paths[1 if preview else 0 :]:
-                self.open(path)
+            # The preview tab can be closed or reused before the shell burst ends.
+            if preview and len(paths) == 1:
+                return
+            remaining = paths[1:] if preview and self.items.get(key) is item else paths
+            if len(remaining) == 1:
+                self.open(remaining[0])
+            elif remaining:
+                # Create the tabs in selection order without rendering every intermediate tab.
+                existing = {key.casefold(): key for key in self.items}
+                for path in remaining:
+                    if path.casefold() not in existing:
+                        self.add_file_tab(path, {}, activate=False)
+                        existing[path.casefold()] = path
+                index = self.tab_index(existing[remaining[-1].casefold()])
+                self.tabs.setCurrentIndex(index)
+                if self.active != self.tabs.tabData(index):
+                    self.switch(index)
+                self.start_next()
         elif mode == "plate":
             from uuid import uuid4
 
@@ -500,15 +594,50 @@ class Window(QWidget):
                 return
         self.add_file_tab(path, {})
 
-    def add_file_tab(self, path, item):
+    def add_file_tab(self, path, item, activate=True):
+        item["used"] = time.monotonic()
         self.items[path] = item
         self.tabs.show()
         self.tabs.blockSignals(True)
         i = self.tabs.addTab(item.get("title", Path(path).name).replace("&", "&&"))
         self.tabs.setTabData(i, path)
         self.tabs.setTabToolTip(i, "\n".join(item.get("sources", [path])))
-        self.tabs.setCurrentIndex(i)
+        if activate:
+            self.tabs.setCurrentIndex(i)
         self.tabs.blockSignals(False)
+        if activate:
+            self.switch(i)
+        else:
+            self.jobs.append(path)
+            self.tabs.set_load_state(path, "waiting")
+
+    def forget_tab(self, path):
+        self.tabs.set_load_state(path, None)
+        if path in self.jobs:
+            self.jobs.remove(path)
+        del self.items[path]
+
+    def browse_to(self, target):
+        if not self.folder.path:
+            return
+        path = self.active
+        item = self.items[path]
+        if (
+            item.get("modified")
+            or item.get("history")
+            or (self.panel.task and self.panel.task.item is item)
+            or any(p.casefold() == target.casefold() for p in self.items)
+        ):
+            self.open(target)
+            return
+        if item.get("stamp") and "model" in item and path.lower().endswith(".stl"):
+            self.folder.store(path, (item["stamp"], (item["model"], item["groups"])))
+        i = self.tabs.currentIndex()
+        self.forget_tab(path)
+        self.items[target] = {}
+        self.tabs.setTabData(i, target)
+        self.tabs.setTabText(i, Path(target).name.replace("&", "&&"))
+        self.tabs.setTabToolTip(i, target)
         self.switch(i)
 
     def close_tab(self, i):
@@ -520,7 +649,7 @@ class Window(QWidget):
                 return
             if self.reader and self.reader.path == path and self.reader.sources:
                 self.reader.requestInterruption()
-            del self.items[path]
+            self.forget_tab(path)
             self.tabs.removeTab(i)
 
     def next_tab(self):
@@ -556,23 +685,26 @@ class Window(QWidget):
             and not self.items[self.active].get("virtual")
             and not (self.panel.task and self.panel.task.item is self.items[self.active])
             and self.active not in self.jobs
+            and not (self.reader and self.reader.item is self.items[self.active])
             and self.discard(self.active)
         ):
             item = self.items[self.active]
             self.items[self.active] = {
                 k: item[k] for k in ("sources", "title", "initial_view") if k in item
             }
+            if self.folder.path:
+                self.folder.cache.pop(self.active, None)
+                self.folder.rescan()
             self.switch(self.tabs.currentIndex())
 
     def switch(self, i):
         self.view.set_measuring(False)
-        if self.view and self.active in self.items and self.view.data is not None:
-            self.items[self.active]["camera"] = (
-                self.view.rot,
-                self.view.zoom,
-                self.view.pan,
-                self.view.wire,
-            )
+        if self.view.data is not None:
+            pose = (QQuaternion(self.view.rot), self.view.zoom, QPointF(self.view.pan))
+            if self.active in self.items:
+                self.items[self.active]["camera"] = (*pose, self.view.wire)
+            if self.keep_view.isChecked() and self.folder.path:
+                self.shared_camera = pose
         self.active = self.tabs.tabData(i) if i >= 0 else None
         self.controls.hide()
         self.panel.hide()
@@ -586,6 +718,9 @@ class Window(QWidget):
             return
         path = self.active
         item = self.items[path]
+        self.folder.set_path(None if item.get("virtual") or item.get("sources") else path)
+        if self.folder.path and self.shared_camera:
+            item["camera"] = (*self.shared_camera, item.get("mode") == "wire")
         self.setWindowTitle(item.get("title", Path(path).name) + "  ·  FacetDeck")
         item["used"] = time.monotonic()
         if "model" in item:
@@ -603,46 +738,68 @@ class Window(QWidget):
                 item.get("title", Path(path).name) + tr("\n\nModell wird geladen …")
             )
             self.info.setText(tr("Lädt …"))
-            if path not in self.jobs:
+            if path not in self.jobs and not (self.reader and self.reader.item is item):
                 self.jobs.append(path)
+                self.tabs.set_load_state(path, "waiting")
             self.start_next()
 
     def start_next(self):
         if self.reader or not self.jobs:
             return
-        path = self.jobs[0]
+        # Never run multiple CAD importers. Reconsider priority after every read.
+        index = self.jobs.index(self.active) if self.active in self.jobs else 0
+        path = self.jobs.pop(index)
         item = self.items[path]
+        self.tabs.set_load_state(path, "loading")
         self.reader = Reader(
-            path, item.get("sources"), self.panel.bedsize.copy(), item.pop("first", None)
+            path, item, self.panel.bedsize.copy(), self.folder.cache.pop(path, None)
         )
         self.reader.done.connect(self.loaded)
         self.reader.finished.connect(self.finished)
         self.reader.start()
 
     def finished(self):
-        self.reader.deleteLater()
+        reader = self.reader
+        reader.deleteLater()
         self.reader = None
-        self.jobs.pop(0)
-        self.jobs = [p for p in self.jobs if p in self.items]
-        self.start_next()
         if not self.isVisible():
             # A hidden window cannot emit lastWindowClosed a second time.
             QApplication.instance().quit()
+            return
+        if reader.cancelled and self.items.get(reader.path) is reader.item:
+            # Explorer reopened the window during a cancelled plate import.
+            self.jobs.append(reader.path)
+            self.tabs.set_load_state(reader.path, "waiting")
+        self.start_next()
+        if not self.reader:
+            self.folder.schedule()
 
     def loaded(self, path, model, err):
         if self.reader and self.reader.transfer_to in self.items and not err:
             self.items[self.reader.transfer_to]["first"] = model[0]
-        if path not in self.items:
+        if path not in self.items or (self.reader and self.reader.item is not self.items[path]):
             return
+        self.tabs.set_load_state(path, "error" if err else None)
         if err:
             self.items[path]["error"] = err
         else:
             mesh, groups = model
             self.items[path].update(model=mesh, groups=groups)
+            if self.reader:
+                self.items[path]["stamp"] = self.reader.stamp
             if len(groups) > 1:
                 self.items[path]["source_model"] = mesh
             if not self.items[path].get("pending_recent"):
-                self.remember(self.items[path].get("sources", [path]))
+                sources = self.items[path].get("sources", [path])
+                if path != self.active and self.active in self.items:
+                    current = self.items[self.active]
+                    if (
+                        "model" in current
+                        and not current.get("virtual")
+                        and not current.get("pending_recent")
+                    ):
+                        sources = [*current.get("sources", [self.active]), *sources]
+                self.remember(sources)
             # Only the active tab needs GPU storage. Evict old CPU meshes over budget.
             total = 0
             for key in sorted(
@@ -670,6 +827,8 @@ class Window(QWidget):
                         ):
                             item.pop(field, None)
                         total -= cost
+            self.folder.trim(512 * 1024**2 - total)
+            self.panel.merge.setVisible(sum("model" in v for v in self.items.values()) > 1)
         if path == self.active:
             self.switch(self.tabs.currentIndex())
 
@@ -695,7 +854,8 @@ class Window(QWidget):
         self.print_toggle()
         self.stack.setCurrentWidget(self.view)
         if "camera" in item:
-            self.view.rot, self.view.zoom, self.view.pan, self.view.wire = item["camera"]
+            self.view.rot, self.view.zoom, pan, self.view.wire = item["camera"]
+            self.view.pan = QPointF(pan)
         else:
             self.view.wire = False
             self.view.home(item.get("initial_view", "Iso"))
@@ -844,7 +1004,6 @@ class Window(QWidget):
         if self.reader:
             if self.reader.sources:
                 self.reader.requestInterruption()
-            self.jobs = self.jobs[:1]
             self.hide()
             event.ignore()
 
@@ -919,6 +1078,9 @@ def main():
     QTimer.singleShot(0, lambda: win.queue_external(paths))
     QTimer.singleShot(3000, win.updates.start)
     app.exec()
+    # A worker may still be emitting its last result. Keep its signal owner alive.
+    win.folder.pool.clear()
+    win.folder.pool.waitForDone()
 
 
 if __name__ == "__main__":

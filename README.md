@@ -83,11 +83,16 @@ Keep companion files next to the model. The viewer focuses on surfaces. It omits
 
 ## Inspect a model
 
-Open **More → Keyboard shortcuts** to customize 19 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
+Open **More → Keyboard shortcuts** to customize 21 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
 
 Drop files into the window or press **Ctrl+O**. When you select several files, choose **All on one new plate** or **One tab per file**. On a shared plate, FacetDeck keeps each file together as one selectable part and leaves 3 mm between parts. If the layout exceeds the configured bed, you can still inspect the whole selection. Existing tabs stay open.
 
+With separate tabs, the visible file loads first. Click a waiting tab to load it as soon as the current import finishes. Three dots indicate a queued file, an orange ring marks the current import and a red exclamation mark indicates an error. Press **F5** to retry.
+
 Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
+
+- **Browse a folder.** Press **←** or **→** or use the arrows in the footer. FacetDeck steps through supported files in numeric filename order, so part 2 comes before part 10. It reuses the current tab, keeps edited or busy tabs open and selects an existing tab if the file is already open. Shared plates and generated fit tests stay separate.
+- **Compare revisions.** Turn on **Keep view** in the footer to carry rotation, zoom and pan between file tabs. Each model is still centered and scaled to its own largest dimension. Use the displayed dimensions for size comparisons. FacetDeck remembers this setting.
 
 - **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
 - **Measure a fit.** Press **M** and pick two points on the model. Read the distance and X, Y and Z offsets. Press **Esc** to leave measurement mode.

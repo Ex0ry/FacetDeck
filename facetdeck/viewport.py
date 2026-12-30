@@ -362,10 +362,10 @@ class View(QOpenGLWidget):
         self.update()
 
     def mousePressEvent(self, e):
+        self.setFocus()
         self.last = e.position()
         if self.measuring and e.button() == Qt.LeftButton:
             self.press = self.last
-            self.setFocus()
 
     def keyPressEvent(self, e):
         if self.measuring and e.key() == Qt.Key_Delete:
