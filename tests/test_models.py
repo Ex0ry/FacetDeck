@@ -24,6 +24,10 @@ def samples(folder):
     BRepTools.Write_s(shape, str(folder / "Teil.brep"))
     for ext in ["obj", "ply", "stl", "off", "3mf", "glb", "gltf"]:
         trimesh.creation.box(extents=[40, 40, 12]).export(folder / ("Block." + ext))
+    # Exercise the ASCII fallback as well as the binary STL fast path.
+    trimesh.creation.box(extents=[40, 40, 12]).export(
+        folder / "Teil ä.stl", file_type="stl_ascii"
+    )
 
 
 def check_parts(folder):

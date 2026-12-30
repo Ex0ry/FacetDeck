@@ -92,8 +92,11 @@ STL_RECORD = np.dtype([("normal", "<3f4"), ("points", "<f4", (3, 3)), ("flags", 
 
 def shared_read(path):
     """Allow a concurrent CAD export to rename the old file during a read."""
-    if os.name != "nt":
-        return open(path, "rb")
+    # Keep the original filename on the stream for trimesh's ASCII STL resolver.
+    return open(path, "rb", opener=_open_shared if os.name == "nt" else None)
+
+
+def _open_shared(path, flags):
     import ctypes
     import msvcrt
     from ctypes import wintypes
@@ -111,15 +114,14 @@ def shared_read(path):
     )
     create.restype = wintypes.HANDLE
     # GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, OPEN_EXISTING.
-    handle = create(os.fspath(path), 0x80000000, 7, None, 3, 0x80, None)
+    handle = create(path, 0x80000000, 7, None, 3, 0x80, None)
     if handle == ctypes.c_void_p(-1).value:
         raise ctypes.WinError(ctypes.get_last_error())
     try:
-        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+        return msvcrt.open_osfhandle(handle, flags | os.O_BINARY)
     except OSError:
         kernel.CloseHandle(wintypes.HANDLE(handle))
         raise
-    return os.fdopen(fd, "rb")
 
 
 def binary_stl(path):

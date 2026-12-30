@@ -51,7 +51,8 @@ while window.reader is not None and time.monotonic() < deadline:
     app.processEvents()
     time.sleep(0.01)
 app.processEvents()
-assert "model" in window.items[str(path)], window.info.text()
+item = window.items[str(path)]
+assert "model" in item, (window.info.text(), item.get("error"))
 frame = window.view.grabFramebuffer()
 assert not frame.isNull(), "Missing OpenGL framebuffer"
 import numpy as np
