@@ -73,12 +73,17 @@ class Close(QAbstractButton):
     def __init__(self, bar):
         super().__init__(bar)
         self.bar = bar
+        self.pinned = False
         self.setFixedSize(24, 24)
         self.localize()
         self.setCursor(Qt.PointingHandCursor)
         self.clicked.connect(self.request)
 
     def localize(self):
+        if self.pinned:
+            self.setAccessibleName(tr("Tab lösen"))
+            self.setToolTip(tr("Tab lösen"))
+            return
         self.setAccessibleName(tr("Tab schließen"))
         keys = getattr(self.window(), "shortcuts", None)
         shortcut = keys.text("Ctrl+W") if keys else ""
@@ -93,6 +98,18 @@ class Close(QAbstractButton):
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
+        if self.pinned:
+            p.setPen(QPen(QColor("#ffb581"), 1.6, Qt.SolidLine, Qt.RoundCap))
+            p.translate(12, 12)
+            p.rotate(35)
+            p.drawLine(-4, -7, 4, -7)
+            p.drawLine(-3, -7, -3, -2)
+            p.drawLine(3, -7, 3, -2)
+            p.drawLine(-3, -2, -5, 1)
+            p.drawLine(3, -2, 5, 1)
+            p.drawLine(-5, 1, 5, 1)
+            p.drawLine(0, 1, 0, 7)
+            return
         if self.underMouse():
             p.setBrush(QColor("#47484e"))
             p.setPen(Qt.NoPen)

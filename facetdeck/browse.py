@@ -71,7 +71,9 @@ def _read_ahead(path, capacity):
                     return stamp, (model, [(Path(path).stem, 0, len(triangles))])
                 return None
         # A small sequential read keeps heavier formats off the geometry queue.
-        with open(path, "rb") as stream:
+        from facetdeck.models import shared_read
+
+        with shared_read(path) as stream:
             for _ in range(8):
                 if not stream.read(MIB):
                     break

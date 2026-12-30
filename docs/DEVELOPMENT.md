@@ -8,6 +8,10 @@ Follow the [source setup](../README.md#run-from-source) in a separate clone. Use
 | --- | --- |
 | `facetdeck/viewer.py`, `facetdeck/tabs.py` | Qt window, local single-instance socket, tab cameras, import queue and mesh cache |
 | `facetdeck/browse.py` | Folder indexing, natural filename order and bounded neighbor prefetch |
+| `facetdeck/live.py`, `facetdeck/revisions.py`, `facetdeck/tabactions.py` | Active source watcher, safe reload and tab operations |
+| `facetdeck/compare.py`, `facetdeck/difference.py` | A/B, common coordinate frame, overlays and on-demand solid differences |
+| `facetdeck/section.py`, `facetdeck/rendercache.py`, `facetdeck/budgets.py` | Layer shader, stencil caps, GPU buffers, fit bounds and memory budgets |
+| `facetdeck/measure.py`, `facetdeck/place.py` | Indexed face picking and placement of a selected part on a support face |
 | `facetdeck/models.py`, `facetdeck/assets/formats.txt` | CAD tessellation, scene transforms, mesh loading and registered extensions |
 | `facetdeck/viewport.py` | OpenGL buffers, shading, overlays and camera input |
 | `facetdeck/inspector.py`, `facetdeck/printing.py` | Inspection controls, background mesh operations, orientation and STL copies |
@@ -38,6 +42,13 @@ uv run --locked -m tests.test_packing
 uv run --locked -m tests.test_view
 uv run --locked -m tests.test_open_files
 uv run --locked -m tests.test_browse
+uv run --locked -m tests.test_revisions
+uv run --locked -m tests.test_live
+uv run --locked -m tests.test_difference
+uv run --locked -m tests.test_compare
+uv run --locked -m tests.test_section
+uv run --locked -m tests.test_rendercache
+uv run --locked -m tests.test_tabactions
 uv run --locked -m tests.test_shortcuts
 uv run --locked -m tests.test_measure
 uv run --locked -m tests.test_workbench
@@ -55,9 +66,9 @@ The fit-test suite checks per-side clearances, connected solids, closed caps, en
 
 Explorer can launch one process per selected file. Both Windows launchers use `windows/OpenRequest.cs` to forward paths to the viewer's local pipe during startup and while it runs. The viewer starts loading the first file immediately and groups requests arriving within 250 ms of one another. Test a cold start with twelve files and verify one window, one layout prompt and all twelve models.
 
-The viewer queues imports in the background. Binary STL uses packed NumPy records. CAD bindings and heavier mesh libraries load on demand. Keep OpenGL calls on the GUI thread. Rotation should reuse the current vertex buffer and the viewport should remain idle between interactions. The 512 MiB mesh cache can evict inactive, unmodified meshes for later reloading. Each tab retains up to four undo steps, subject to the 256 MiB history target. The recent menu stores up to ten local paths in per-user Qt settings. The active mesh, undo history and importer allocations also consume memory.
+The viewer queues imports in the background. Binary STL uses packed NumPy records. CAD bindings and heavier mesh libraries load on demand. Keep OpenGL calls on the GUI thread. Rotation should reuse the current vertex buffer and the viewport should remain idle between interactions. The CPU cache targets one eighth of available physical memory, bounded to 96–1024 MiB. Inactive, unmodified meshes over 512 MiB can be evicted individually. The GPU cache uses available driver memory when reported, with a conservative fallback. It keeps at most 32 entries per context. Each tab retains up to four undo steps, subject to the 256 MiB history target. The recent menu stores up to ten local paths in per-user Qt settings. The active mesh, undo history and importer allocations also consume memory.
 
-The running import is separate from the waiting queue. Each time it finishes, the active tab has priority. Folder navigation uses a single background worker and a directory watcher on local drives. After 300 ms of idle time it prepares neighboring binary STL files up to 32 MiB each or reads up to 8 MiB of other local files into the OS cache. The prepared mesh cache uses at most 96 MiB of the 512 MiB mesh budget. The import worker checks the file size and timestamps before reusing a mesh. Keep speculative reads away from network drives and offline cloud placeholders.
+The running import is separate from the waiting queue. Each time it finishes, the active tab has priority. Folder navigation uses a single background worker and a directory watcher on local drives. After 300 ms of idle time it prepares neighboring binary STL files up to 32 MiB each or reads up to 8 MiB of other local files into the OS cache. The prepared mesh cache uses at most 96 MiB of the CPU mesh budget. The import worker checks the file size and timestamps before reusing a mesh. Keep speculative reads away from network drives and offline cloud placeholders.
 
 Measure launch to first window, launch to first rendered model and opening an additional tab separately. For batch imports also measure from the layout choice to the first frame of the selected model, then to the end of the queue. Record driver, file type and triangle count. Exclude fixture generation from startup measurements.
 

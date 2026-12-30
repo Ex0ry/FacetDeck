@@ -109,3 +109,8 @@ QWidget#paper QLabel#heading {font:600 13pt 'Segoe UI';}
 QWidget#paper QLabel#badge[tone="ok"] {color:#8edfc1;background:#20372f}
 QWidget#paper QLabel#badge[tone="alert"] {color:#ffc19d;background:#492f25}
 QWidget#paper QSpinBox,QWidget#paper QDoubleSpinBox {min-width:76px;padding:5px 8px}
+QWidget#paper QSpinBox#layerNumber {min-width:43px;max-width:62px;padding:5px;}
+QWidget#paper QPushButton#step {min-width:18px;padding:4px;}
+QWidget#paper QLabel#dimension:hover, QLabel#status:hover {color:#ffc398;}
+QWidget#pickBar QLabel {color:#ffc398;font-weight:600;}
+QWidget#pickBar QPushButton {border:1px solid #6f5444;padding:5px 10px;}

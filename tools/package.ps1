@@ -7,6 +7,8 @@ $files = @(
     'facetdeck/printing.py', 'facetdeck/tabs.py', 'facetdeck/shortcuts.py', 'facetdeck/inspector.py', 'facetdeck/i18n.py', 'facetdeck/browse.py',
     'facetdeck/assembly.py', 'facetdeck/packing.py', 'facetdeck/slicers.py', 'facetdeck/materials.py',
     'facetdeck/fit_samples.py', 'facetdeck/fit_dialog.py', 'facetdeck/updates.py',
+    'facetdeck/budgets.py', 'facetdeck/rendercache.py', 'facetdeck/section.py', 'facetdeck/place.py',
+    'facetdeck/tabactions.py', 'facetdeck/live.py', 'facetdeck/revisions.py', 'facetdeck/difference.py', 'facetdeck/compare.py',
     'facetdeck/assets/translations.json', 'facetdeck/assets/FacetDeck.ico', 'facetdeck/assets/theme.qss',
     'facetdeck/assets/formats.txt', 'pyproject.toml', 'uv.lock', 'README.md', 'CHANGELOG.md', 'LICENSE',
     'THIRD_PARTY.md', 'windows/install.ps1', 'windows/associations.ps1', 'windows/Launcher.cs', 'windows/OpenRequest.cs',

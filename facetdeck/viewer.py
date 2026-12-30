@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QStackedWidget,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -38,6 +39,7 @@ from PySide6.QtWidgets import (
 from facetdeck import __version__, i18n
 from facetdeck.browse import Folder, file_stamp
 from facetdeck.i18n import number, tr
+from facetdeck.revisions import RevisionActions
 from facetdeck.shortcuts import Shortcuts
 
 ROOT = Path(__file__).resolve().parent / "assets"
@@ -102,6 +104,9 @@ class Reader(QThread):
                     self.cancelled = True
                     return
                 result = file_plate(models, [Path(p).stem for p in self.sources], self.bedsize)
+            from facetdeck.rendercache import prepare_fit
+
+            prepare_fit(result[0][0], self.item.get("initial_view", "Iso"))
             self.done.emit(self.path, result, "")
         except Exception as exc:  # noqa: BLE001 - importer errors cross the Qt thread boundary
             message = str(exc) or "Fehler beim Einlesen."
@@ -110,7 +115,7 @@ class Reader(QThread):
             self.done.emit(self.path, None, message)
 
 
-class Window(QWidget):
+class Window(QWidget, RevisionActions):
     def __init__(self):
         super().__init__()
         self.resize(1340, 900)
@@ -134,6 +139,10 @@ class Window(QWidget):
             return row
 
         bar = panel("header")
+        self.header = bar.parentWidget()
+        self.focus_mode = False
+        self.revision = None
+        self.pick_action = None
         mark = QLabel()
         mark.setPixmap(self.windowIcon().pixmap(32, 32))
         bar.addWidget(mark)
@@ -256,9 +265,25 @@ class Window(QWidget):
         row.addWidget(group)
         row.addStretch()
         canvas.addWidget(self.controls)
+        self.prompt = QWidget()
+        self.prompt.setObjectName("pickBar")
+        prompts = QHBoxLayout(self.prompt)
+        prompts.setContentsMargins(15, 8, 15, 10)
+        self.prompt_label = QLabel()
+        self.prompt_label.setTextFormat(Qt.PlainText)
+        self.prompt_label.setWordWrap(True)
+        prompts.addWidget(self.prompt_label, 1)
+        cancel = QPushButton("Abbrechen")
+        cancel.clicked.connect(self.cancel_pick)
+        prompts.addWidget(cancel)
+        self.prompt.hide()
+        canvas.addWidget(self.prompt)
         footer = panel("footer")
+        self.footer = footer.parentWidget()
         footer.setContentsMargins(18, 8, 18, 8)
-        self.info = QLabel()
+        from facetdeck.inspector import CopyLabel
+
+        self.info = CopyLabel(lambda: self.panel.copy_dimensions())
         self.info.setObjectName("status")
         self.info.setTextFormat(Qt.PlainText)
         footer.addWidget(self.info, 1)
@@ -292,6 +317,7 @@ class Window(QWidget):
 
         self.view = View()
         self.view.measuringChanged.connect(self.measure.setChecked)
+        self.view.surfacePicked.connect(self.pick_surface)
         self.shortcuts.add("M", self.measure.click, "Messen", self.measure)
         self.stack.addWidget(self.view)
         self.active = None
@@ -303,9 +329,11 @@ class Window(QWidget):
         self.external_timer = QTimer(self)
         self.external_timer.setSingleShot(True)
         self.external_timer.timeout.connect(self.flush_external)
+        from facetdeck.live import LiveReload
         from facetdeck.updates import Updates
 
         self.updates = Updates(self, SETTINGS)
+        self.live = LiveReload(self, SETTINGS)
         for key, fn, label in [
             ("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex()), "Tab schließen"),
             ("Ctrl+Tab", self.next_tab, "Nächster Tab"),
@@ -322,12 +350,87 @@ class Window(QWidget):
             arrow.setObjectName("folderArrow")
             arrow.clicked.connect(lambda checked=False, s=step: self.folder.move(s))
             self.shortcuts.add(key, lambda s=step: self.folder.move(s), label, arrow)
+        from facetdeck.tabactions import TabActions
+
+        self.tab_actions = TabActions(self)
+        self.shortcuts.add("Tab", self.toggle_focus, "Nur Modell anzeigen")
+        self.shortcuts.add("Ctrl+Z", self.undo_change, "Rückgängig")
         QApplication.instance().focusChanged.connect(self.update_browse_keys)
         self.change_language(SETTINGS.value("language", "auto"), initial=True)
 
     def toggle_keep_view(self, checked):
         SETTINGS.setValue("keep_view", checked)
         self.shared_camera = None
+
+    def notify(self, message, detail=""):
+        import html
+
+        text = html.escape(message)
+        if detail:
+            text += "<br>" + html.escape(detail[:180])
+        QToolTip.showText(self.mapToGlobal(self.rect().center()), text, self)
+
+    def toggle_focus(self):
+        if not self.focus_mode and (not self.active or self.view.data is None):
+            return
+        self.cancel_pick()
+        self.focus_mode = not self.focus_mode
+        self.header.setVisible(not self.focus_mode)
+        self.footer.setVisible(not self.focus_mode)
+        self.tabs.setVisible(not self.focus_mode and bool(self.active))
+        self.controls.setVisible(not self.focus_mode and self.view.data is not None)
+        self.print_toggle()
+        self.live.sync()
+        self.view.setFocus()
+        if self.focus_mode:
+            self.notify(tr("Mit Esc die Bedienelemente einblenden"))
+
+    def undo_change(self):
+        if not self.panel.task and self.items.get(self.active, {}).get("history"):
+            self.cancel_pick()
+            self.panel.restore()
+
+    def begin_pick(self, prompt, callback):
+        if self.view.data is None or self.panel.task:
+            return
+        from facetdeck.measure import prepare_pick
+
+        self.view.set_measuring(False)
+        if self.view.section < 1:
+            # A generated cut face is not a selectable source triangle.
+            self.panel.cut(100)
+        self.pick_action = (self.view.data, callback)
+        self.view.picking_surface = True
+        self.view.setCursor(Qt.CrossCursor)
+        self.view.setFocus()
+        self.prompt_label.setText(tr(prompt))
+        self.prompt.show()
+        self.controls.hide()
+        self.measure.setEnabled(False)
+        prepare_pick(self.view)
+
+    def cancel_pick(self):
+        if self.pick_action:
+            self.pick_action = None
+            self.view.picking_surface = False
+            self.view.unsetCursor()
+            self.prompt.hide()
+            self.measure.setEnabled(True)
+            self.controls.setVisible(not self.focus_mode and self.view.data is not None)
+
+    def pick_surface(self, position):
+        if not self.pick_action or self.pick_action[0] is not self.view.data:
+            self.cancel_pick()
+            return
+        from facetdeck.measure import pick_face
+
+        index = pick_face(self.view, position)
+        if index is None:
+            self.notify(tr("Bitte eine sichtbare Modellfläche anklicken."))
+            return
+        callback = self.pick_action[1]
+        self.cancel_pick()
+        callback(index)
 
     def update_browse_keys(self, *_):
         focus = QApplication.focusWidget()
@@ -336,6 +439,8 @@ class Window(QWidget):
         )
         for key in ("Left", "Right"):
             self.shortcuts.bindings[key][0].setEnabled(bool(self.folder.path) and not editing)
+        for key in ("Tab", "Ctrl+Z"):
+            self.shortcuts.bindings[key][0].setEnabled(bool(self.active) and not editing)
 
     def update_folder(self):
         folder = self.folder
@@ -364,7 +469,11 @@ class Window(QWidget):
             self.update_shortcuts()
 
     def escape(self):
-        if self.measure.isChecked():
+        if self.pick_action:
+            self.cancel_pick()
+        elif self.focus_mode:
+            self.toggle_focus()
+        elif self.measure.isChecked():
             self.view.set_measuring(False)
         elif self.isFullScreen():
             self.showNormal()
@@ -378,6 +487,7 @@ class Window(QWidget):
             SETTINGS.setValue("language", code)
         i18n.retranslate(self)
         self.updates.retranslate()
+        self.live.retranslate()
         self.update_shortcuts()
         self.update_folder()
         if not self.active:
@@ -389,12 +499,17 @@ class Window(QWidget):
             self.switch(self.tabs.currentIndex())
 
     def idle(self):
+        if self.focus_mode:
+            self.toggle_focus()
+        self.live.sync()
         self.folder.set_path(None)
         self.shared_camera = None
         self.update_folder()
         self.stack.setCurrentWidget(self.welcome)
         self.controls.hide()
         self.info.setText(tr("Bereit"))
+        self.info.setToolTip("")
+        self.info.unsetCursor()
         self.tabs.hide()
         self.setWindowTitle("FacetDeck")
 
@@ -455,7 +570,7 @@ class Window(QWidget):
                     first = item.get("model")
                     if self.reader and self.reader.path == key and first is None:
                         pending = self.reader
-                    self.close_tab(self.tab_index(key))
+                    self.close_tab(self.tab_index(key), remember=False)
                 elif temporary and "model" in item:
                     self.remember([key])
                 if mode is None and previous in self.items:
@@ -521,6 +636,17 @@ class Window(QWidget):
             action.setChecked(self.language == code)
             action.triggered.connect(lambda checked=False, c=code: self.change_language(c))
         m.addAction(tr("Tastenkürzel"), self.edit_shortcuts)
+        auto = m.addAction(tr("Automatisch neu laden"))
+        auto.setCheckable(True)
+        auto.setChecked(self.live.automatic)
+        auto.toggled.connect(lambda checked: setattr(self.live, "automatic", checked))
+        if self.active and "model" in self.items[self.active]:
+            m.addAction(
+                tr("Modelle vergleichen") + " …", lambda: self.compare_file(self.active)
+            )
+            m.addAction(
+                tr("Nur Modell anzeigen") + "\t" + self.shortcuts.text("Tab"), self.toggle_focus
+            )
         m.addAction(tr("Standard-Apps …"), self.defaults)
         m.addSeparator()
         m.addAction(f"FacetDeck v{__version__}").setEnabled(False)
@@ -597,7 +723,7 @@ class Window(QWidget):
     def add_file_tab(self, path, item, activate=True):
         item["used"] = time.monotonic()
         self.items[path] = item
-        self.tabs.show()
+        self.tabs.setVisible(not self.focus_mode)
         self.tabs.blockSignals(True)
         i = self.tabs.addTab(item.get("title", Path(path).name).replace("&", "&&"))
         self.tabs.setTabData(i, path)
@@ -624,6 +750,7 @@ class Window(QWidget):
         item = self.items[path]
         if (
             item.get("modified")
+            or self.tab_actions.pinned(path)
             or item.get("history")
             or (self.panel.task and self.panel.task.item is item)
             or any(p.casefold() == target.casefold() for p in self.items)
@@ -640,15 +767,19 @@ class Window(QWidget):
         self.tabs.setTabToolTip(i, target)
         self.switch(i)
 
-    def close_tab(self, i):
+    def close_tab(self, i, remember=True):
         if i >= 0:
             path = self.tabs.tabData(i)
+            if self.tab_actions.pinned(path):
+                return
             if self.panel.task and self.panel.task.item is self.items[path]:
                 return
             if not self.discard(path):
                 return
             if self.reader and self.reader.path == path and self.reader.sources:
                 self.reader.requestInterruption()
+            if remember:
+                self.tab_actions.closed(path, self.items[path])
             self.forget_tab(path)
             self.tabs.removeTab(i)
 
@@ -657,6 +788,11 @@ class Window(QWidget):
             self.tabs.setCurrentIndex((self.tabs.currentIndex() + 1) % self.tabs.count())
 
     def print_toggle(self):
+        self.view.part_ranges = None
+        if self.focus_mode:
+            self.panel.hide()
+            self.view.update()
+            return
         if self.print_mode.isChecked() and self.view and self.view.data is not None:
             self.panel.refresh()
         else:
@@ -680,6 +816,9 @@ class Window(QWidget):
         )
 
     def reload(self):
+        if self.active and "model" in self.items[self.active]:
+            self.reload_revision()
+            return
         if (
             self.active
             and not self.items[self.active].get("virtual")
@@ -698,6 +837,7 @@ class Window(QWidget):
             self.switch(self.tabs.currentIndex())
 
     def switch(self, i):
+        self.cancel_pick()
         self.view.set_measuring(False)
         if self.view.data is not None:
             pose = (QQuaternion(self.view.rot), self.view.zoom, QPointF(self.view.pan))
@@ -719,6 +859,7 @@ class Window(QWidget):
         path = self.active
         item = self.items[path]
         self.folder.set_path(None if item.get("virtual") or item.get("sources") else path)
+        self.live.sync()
         if self.folder.path and self.shared_camera:
             item["camera"] = (*self.shared_camera, item.get("mode") == "wire")
         self.setWindowTitle(item.get("title", Path(path).name) + "  ·  FacetDeck")
@@ -744,7 +885,12 @@ class Window(QWidget):
             self.start_next()
 
     def start_next(self):
-        if self.reader or not self.jobs:
+        if self.reader:
+            return
+        if self.revision:
+            self.start_revision()
+            return
+        if not self.jobs:
             return
         # Never run multiple CAD importers. Reconsider priority after every read.
         index = self.jobs.index(self.active) if self.active in self.jobs else 0
@@ -762,6 +908,8 @@ class Window(QWidget):
         reader = self.reader
         reader.deleteLater()
         self.reader = None
+        if self.revision and self.revision.reader is reader:
+            self.finish_revision(reader)
         if not self.isVisible():
             # A hidden window cannot emit lastWindowClosed a second time.
             QApplication.instance().quit()
@@ -775,6 +923,10 @@ class Window(QWidget):
             self.folder.schedule()
 
     def loaded(self, path, model, err):
+        if self.revision and self.reader is self.revision.reader and self.reader:
+            self.revision.result = model
+            self.revision.error = err
+            return
         if self.reader and self.reader.transfer_to in self.items and not err:
             self.items[self.reader.transfer_to]["first"] = model[0]
         if path not in self.items or (self.reader and self.reader.item is not self.items[path]):
@@ -801,6 +953,9 @@ class Window(QWidget):
                         sources = [*current.get("sources", [self.active]), *sources]
                 self.remember(sources)
             # Only the active tab needs GPU storage. Evict old CPU meshes over budget.
+            from facetdeck.budgets import cpu_budget
+
+            budget = cpu_budget()
             total = 0
             for key in sorted(
                 self.items,
@@ -812,7 +967,7 @@ class Window(QWidget):
                     cost = item["model"][0].nbytes
                     total += cost
                     if (
-                        total > 512 * 1024**2
+                        (total > budget or cost > 512 * 1024**2)
                         and key != self.active
                         and not item.get("modified")
                         and (not self.panel.task or self.panel.task.item is not item)
@@ -827,7 +982,7 @@ class Window(QWidget):
                         ):
                             item.pop(field, None)
                         total -= cost
-            self.folder.trim(512 * 1024**2 - total)
+            self.folder.trim(budget - total)
             self.panel.merge.setVisible(sum("model" in v for v in self.items.values()) > 1)
         if path == self.active:
             self.switch(self.tabs.currentIndex())
@@ -836,6 +991,7 @@ class Window(QWidget):
         item = self.items[self.active]
         data, _size, _ext = item["model"]
         if self.view.data is not data:
+            self.cancel_pick()
             self.view.set_measuring(False)
         self.view.data = data
         # A new plate has one uniform material. Only upload per-face colors
@@ -850,7 +1006,7 @@ class Window(QWidget):
         self.view.angle = item.get("angle", 45)
         self.view.floor = -float(_size[2] / _size.max()) / 2
         self.view.pending = True
-        self.controls.show()
+        self.controls.setVisible(not self.focus_mode and not self.pick_action)
         self.print_toggle()
         self.stack.setCurrentWidget(self.view)
         if "camera" in item:
@@ -862,11 +1018,14 @@ class Window(QWidget):
         self.select_mode(item.get("mode", "solid"))
         self.view.update()
         self.update_info()
+        self.live.sync()
 
     def update_info(self):
         data, size, ext = self.items[self.active]["model"]
         unit = "mm" if ext in ("step", "stp", "igs", "iges") else tr("Modelleinheiten")
         dims = " × ".join(number(n, ".5g") for n in size)
+        self.info.setToolTip(tr("Abmessungen kopieren"))
+        self.info.setCursor(Qt.PointingHandCursor)
         self.info.setText(
             f"{ext.upper()}    ·    {len(data):_} {tr('Dreiecke')}    ·    {dims} {unit}".replace(
                 "_", " "
@@ -905,6 +1064,7 @@ class Window(QWidget):
         self.panel.launch("split")
 
     def apply_parts(self, item=None):
+        self.cancel_pick()
         from facetdeck.assembly import compose
 
         if item is None:
@@ -981,6 +1141,18 @@ class Window(QWidget):
         if self.view:
             self.view.magnify(factor)
 
+    def is_open_source(self, dest):
+        target = Path(dest).resolve()
+        exists = target.is_file()
+        for key, item in self.items.items():
+            for path in item.get("sources", [key]):
+                source = Path(path).resolve()
+                if target == source or (
+                    exists and source.is_file() and target.samefile(source)
+                ):
+                    return True
+        return False
+
     def save(self):
         if self.view and self.view.data is not None:
             dest, _ = QFileDialog.getSaveFileName(
@@ -989,6 +1161,9 @@ class Window(QWidget):
                 str(Path(self.active).with_suffix(".png")),
                 "PNG (*.png)",
             )
+            if dest and self.is_open_source(dest):
+                QMessageBox.warning(self, "Export", tr("Bitte einen neuen Dateinamen wählen."))
+                return
             if dest and not self.view.grabFramebuffer().save(dest, "PNG"):
                 QMessageBox.warning(
                     self, "FacetDeck", tr("PNG konnte nicht gespeichert werden.")
@@ -1032,6 +1207,7 @@ def main():
     fmt.setVersion(3, 3)
     fmt.setProfile(QSurfaceFormat.CoreProfile)
     fmt.setDepthBufferSize(24)
+    fmt.setStencilBufferSize(8)
     fmt.setSamples(4)
     QSurfaceFormat.setDefaultFormat(fmt)
     app = QApplication(sys.argv[:1])

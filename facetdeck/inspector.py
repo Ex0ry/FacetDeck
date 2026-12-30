@@ -1,9 +1,11 @@
+import math
 import tempfile
 import time
 from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths, Qt, QThread, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
@@ -26,6 +28,19 @@ from facetdeck.i18n import number, tr
 from facetdeck.materials import Materials, state_for
 
 
+class CopyLabel(QLabel):
+    def __init__(self, copy):
+        super().__init__()
+        self.copy = copy
+        self.setCursor(Qt.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.copy()
+        else:
+            super().mouseReleaseEvent(event)
+
+
 class Task(QThread):
     result = Signal(object, str)
     progress = Signal(int)
@@ -42,7 +57,11 @@ class Task(QThread):
         try:
             from facetdeck.printing import export_stl, process
 
-            if self.action == "split":
+            if isinstance(self.action, tuple) and self.action[0] == "lay_face":
+                from facetdeck.place import lay_face
+
+                self.result.emit(lay_face(self.item, self.action[1]), "")
+            elif self.action == "split":
                 from facetdeck.models import split_parts
 
                 self.result.emit(split_parts(self.model), "")
@@ -199,12 +218,14 @@ class Inspector(QWidget):
         rows.addSpacing(3)
         dims = horizontal()
         self.axes = []
-        for axis in "XYZ":
+        for i, axis in enumerate("XYZ"):
             cell = QVBoxLayout()
             cell.setSpacing(2)
             dims.addLayout(cell, 1)
             label(axis + "   mm", "axis", cell)
-            value = label("", "dimension", cell)
+            value = CopyLabel(lambda n=i: self.copy_dimensions(n))
+            value.setObjectName("dimension")
+            cell.addWidget(value)
             value.setWordWrap(False)
             self.axes.append(value)
         from facetdeck.viewer import SETTINGS
@@ -264,16 +285,28 @@ class Inspector(QWidget):
         self.layer_line.addStretch()
         self.height_input = spin(self.layer_line, 0.02, 2.0, " mm", self.set_layer, 2)
         self.height_input.setSingleStep(0.02)
+        layer_row = horizontal()
+        self.layer_name = label("Schicht", "valueLabel", layer_row)
+        layer_row.addStretch()
+        self.layer_down = button("−", lambda: self.layer_number.stepDown(), layer_row, "step")
+        self.layer_down.setAccessibleName("Vorherige Schicht")
+        self.layer_number = spin(layer_row, 1, 1, "", self.step_layer)
+        self.layer_total = label("", "muted", layer_row)
+        self.layer_total.setWordWrap(False)
+        self.layer_up = button("+", lambda: self.layer_number.stepUp(), layer_row, "step")
+        self.layer_up.setAccessibleName("Nächste Schicht")
+        self.layer_number.setAccessibleName("Schicht")
+        self.layer_number.setObjectName("layerNumber")
         cut = horizontal()
         label("Z-Schnitt", "valueLabel", cut)
         self.section = QSlider(Qt.Horizontal)
-        self.section.setRange(1, 100)
+        self.section.setRange(0, 100)
         self.section.valueChanged.connect(self.cut)
-        cut.addWidget(self.section, 1)
-        self.z_value = label("", "value", cut)
-        self.z_value.setWordWrap(False)
-        self.z_value.setMinimumWidth(60)
-        self.z_value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        cut.addStretch()
+        self.z_value = spin(cut, 0, 1000, " mm", self.set_z, 3)
+        self.z_value.setAccessibleName("Z-Schnitt")
+        self.z_value.setSingleStep(0.1)
+        rows.addWidget(self.section)
         rows.addStretch()
         edit_scroll = QScrollArea()
         edit_scroll.setWidgetResizable(True)
@@ -289,6 +322,9 @@ class Inspector(QWidget):
         label("Korrekturen", "subhead", title)
         title.addStretch()
         self.undo = button("Rückgängig", self.restore, title, style="quiet")
+        self.lay = button("Fläche aufs Druckbett legen", self.pick_bed, style="primary")
+        self.lay.setToolTip("Eine Fläche am Modell anklicken, die unten liegen soll.")
+        self.align_parts = button("Teile ausrichten", self.show_alignment)
         label("Um Achse drehen", "muted")
         row = horizontal()
         for axis in "XYZ":
@@ -315,6 +351,31 @@ class Inspector(QWidget):
         self.send.setToolTip("Vorschau der sichtbaren Teile als STL an den Slicer übergeben.")
         button("STL-Kopie speichern", self.save, actions, style="quiet")
 
+    def copy_dimensions(self, axis=None):
+        item = self.owner.items.get(self.owner.active, {})
+        if "model" not in item:
+            return
+        size = item["model"][1]
+        text = (
+            number(size[axis], ".9g")
+            if axis is not None
+            else " × ".join(number(n, ".9g") for n in size)
+        )
+        QApplication.clipboard().setText(text)
+        self.owner.notify(tr("Kopiert") + " · " + text)
+
+    def pick_bed(self):
+        self.owner.begin_pick(
+            tr("Klicke die Fläche an, die auf dem Druckbett liegen soll."),
+            lambda index: self.launch(("lay_face", index)),
+        )
+
+    def show_alignment(self):
+        self.material.identify.setChecked(True)
+        self.page(1)
+        self.material.show_tool(0)
+        self.material_scroll.verticalScrollBar().setValue(0)
+
     def refresh(self):
         item = self.owner.items.get(self.owner.active, {})
         if "model" not in item:
@@ -324,7 +385,7 @@ class Inspector(QWidget):
         _data, size, _ext = item["model"]
         for axis, n, limit in zip(self.axes, size, self.bedsize):
             axis.setText(number(n, ".6g"))
-            axis.setToolTip(number(n, ".9g") + " mm")
+            axis.setToolTip(tr("Kopieren") + " · " + number(n, ".9g") + " mm")
             self.tone(axis, "alert" if n > limit + 1e-5 else "normal")
         bed = " × ".join(map(str, self.bedsize))
         ok = all(a <= b + 1e-5 for a, b in zip(size, self.bedsize))
@@ -384,15 +445,13 @@ class Inspector(QWidget):
             self.overhang.setText(number(stats["overhang"], ".1f") + "\u00a0%")
         self.material.refresh()
         self.pack.setVisible(len(item.get("groups", [])) > 1)
+        self.align_parts.setVisible(len(item.get("groups", [])) > 1)
         self.merge.setVisible(sum("model" in v for v in self.owner.items.values()) > 1)
         self.sync(self.angle, item.get("angle", 45))
         self.sync(self.height_input, item.get("height", 0.2))
-        self.sync(self.section, item.get("section", 100))
         self.layer_controls()
-        self.z_value.setText(number(size[2] * self.section.value() / 100, ".4g") + " mm")
         view = self.owner.view
         view.angle = self.angle.value()
-        view.section = self.section.value() / 100
         view.model_span = float(size.max())
         if stats and stats.get("angle") != item.get("angle", 45):
             self.overhang.setText("–")
@@ -462,11 +521,54 @@ class Inspector(QWidget):
     def layer_controls(self):
         item = self.owner.items.get(self.owner.active, {})
         enabled = item.get("mode") == "layers"
-        self.layer_label.setVisible(enabled)
-        self.height_input.setVisible(enabled)
+        for widget in (
+            self.layer_label,
+            self.height_input,
+            self.layer_name,
+            self.layer_down,
+            self.layer_up,
+            self.layer_number,
+            self.layer_total,
+        ):
+            widget.setVisible(enabled)
         if self.owner.view:
             self.owner.view.layer_height = item.get("height", 0.2) if enabled else 0.0
+            if "model" in item:
+                self.update_cut(item)
             self.owner.view.update()
+
+    def update_cut(self, item):
+        z = float(item["model"][1][2])
+        step = item.get("height", 0.2)
+        count = min(2_000_000_000, max(1, math.ceil(z / step - 1e-5)))
+        percent = item.get("section", 100)
+        level = z * percent / 100
+        layer = max(1, min(count, round(level / step))) if percent < 100 else count
+        self.layer_number.blockSignals(True)
+        self.layer_number.setMaximum(count)
+        self.layer_number.setValue(layer)
+        self.layer_number.blockSignals(False)
+        self.layer_total.setText(f"/ {count}")
+        self.layer_down.setEnabled(layer > 1)
+        self.layer_up.setEnabled(layer < count)
+        self.z_value.blockSignals(True)
+        self.z_value.setMaximum(z)
+        self.z_value.setSingleStep(step if item.get("mode") == "layers" else 0.1)
+        self.z_value.setValue(level)
+        self.z_value.blockSignals(False)
+        self.sync(self.section, round(percent))
+        self.owner.view.section = percent / 100
+
+    def step_layer(self, value):
+        item = self.owner.items[self.owner.active]
+        z = float(item["model"][1][2])
+        self.set_z(
+            z if value == self.layer_number.maximum() else value * item.get("height", 0.2)
+        )
+
+    def set_z(self, value):
+        z = float(self.owner.items[self.owner.active]["model"][1][2])
+        self.cut(100 if value >= z - 0.0005 or z <= 0 else 100 * value / z)
 
     def set_layer(self, value):
         self.owner.items[self.owner.active]["height"] = value
@@ -475,8 +577,7 @@ class Inspector(QWidget):
     def cut(self, value):
         item = self.owner.items[self.owner.active]
         item["section"] = value
-        self.z_value.setText(number(item["model"][1][2] * value / 100, ".4g") + " mm")
-        self.owner.view.section = value / 100
+        self.update_cut(item)
         self.owner.view.update()
 
     def set_angle(self, angle):
@@ -621,12 +722,7 @@ class Inspector(QWidget):
         )
         if dest:
             path = Path(dest)
-            target = path.resolve()
-            if any(
-                target == Path(source).resolve()
-                for key, item in self.owner.items.items()
-                for source in item.get("sources", [key])
-            ):
+            if self.owner.is_open_source(path):
                 QMessageBox.warning(self, "Export", tr("Bitte einen neuen Dateinamen wählen."))
                 return
             self.launch(path)
@@ -648,6 +744,7 @@ class Inspector(QWidget):
     def launch(self, action):
         if self.task or self.owner.active not in self.owner.items:
             return
+        self.owner.cancel_pick()
         self.task = Task(self.owner.items[self.owner.active], action)
         self.task.source = self.owner.active
         self.task.bed = self.bedsize.copy()
@@ -680,6 +777,24 @@ class Inspector(QWidget):
             )
             item["heat"] = False
             item["notice"] = ""
+        elif isinstance(self.task.action, tuple) and self.task.action[0] == "lay_face":
+            self.snapshot(item)
+            model, groups, offsets = result
+            state = state_for(item)
+            state["offsets"] = offsets
+            item.update(
+                model=model,
+                source_model=model,
+                groups=groups,
+                modified=True,
+                section=100,
+                notice="Fläche auf Druckbett gelegt",
+            )
+            item.pop("stats", None)
+            if len(groups) > 1:
+                self.owner.apply_parts(item)
+            else:
+                item.pop("face_colors", None)
         elif self.task.action == "split":
             model, groups = result
             if len(groups) > 1:
@@ -741,6 +856,7 @@ class Inspector(QWidget):
             self.owner.close()
 
     def restore(self):
+        self.owner.cancel_pick()
         item = self.owner.items[self.owner.active]
         previous = item["history"].pop()
         for key in self.mesh_keys:

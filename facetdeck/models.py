@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import numpy as np
@@ -89,12 +90,44 @@ def cad_triangles(path, ext, groups=None):
 STL_RECORD = np.dtype([("normal", "<3f4"), ("points", "<f4", (3, 3)), ("flags", "<u2")])
 
 
+def shared_read(path):
+    """Allow a concurrent CAD export to rename the old file during a read."""
+    if os.name != "nt":
+        return open(path, "rb")
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.HANDLE,
+    )
+    create.restype = wintypes.HANDLE
+    # GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, OPEN_EXISTING.
+    handle = create(os.fspath(path), 0x80000000, 7, None, 3, 0x80, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except OSError:
+        kernel.CloseHandle(wintypes.HANDLE(handle))
+        raise
+    return os.fdopen(fd, "rb")
+
+
 def binary_stl(path):
     # A binary STL contains a fixed-size header and packed 50-byte records.
-    with path.open("rb") as stream:
+    with shared_read(path) as stream:
         header = stream.read(84)
         count = int.from_bytes(header[80:84], "little")
-        if len(header) != 84 or path.stat().st_size != 84 + count * 50:
+        if len(header) != 84 or os.fstat(stream.fileno()).st_size != 84 + count * 50:
             return None
         records = np.fromfile(
             stream,
@@ -126,9 +159,15 @@ def load_parts(path):
         import trimesh
 
         options = {"group_material": False, "split_objects": True} if ext == "obj" else {}
-        scene = trimesh.load_scene(
-            path, process=False, allow_remote=False, skip_materials=True, **options
-        )
+        if ext == "stl":
+            with shared_read(path) as stream:
+                scene = trimesh.load_scene(
+                    stream, file_type=ext, process=False, allow_remote=False
+                )
+        else:
+            scene = trimesh.load_scene(
+                path, process=False, allow_remote=False, skip_materials=True, **options
+            )
         pieces = []
         start = 0
         # dump applies each graph node's full world transform, including repeated instances.
@@ -174,6 +213,12 @@ def split_parts(model):
     return (data[order], size, ext), groups
 
 
+class Extents(np.ndarray):
+    """Keep the original file center for revision comparisons, outside GPU data."""
+
+    origin: tuple[float, float, float]
+
+
 def prepare(triangles, ext):
     if not len(triangles) or not np.isfinite(triangles).all():
         raise ValueError("Keine gültigen Dreiecksflächen gefunden.")
@@ -183,10 +228,13 @@ def prepare(triangles, ext):
     if not size.max() > 0:
         raise ValueError("Das Modell hat keine Ausdehnung.")
     # Center before converting to single precision, especially for world coordinates.
-    vertices = ((triangles - (low + size / 2)) / size.max()).astype("f4")
+    center = low + size / 2
+    vertices = ((triangles - center) / size.max()).astype("f4")
     normals = np.cross(vertices[:, 1] - vertices[:, 0], vertices[:, 2] - vertices[:, 0])
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-30)
     data = np.empty((len(vertices), 3, 6), dtype="f4")
     data[:, :, :3] = vertices
     data[:, :, 3:] = normals[:, None, :]
+    size = size.view(Extents)
+    size.origin = tuple(map(float, center))
     return data, size, ext

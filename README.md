@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/52f043a4-5fb1-44a3-8a7d-31a2f75c5c67
 ## What to try first
 
 1. Open a part, choose **3D print → Print** and run the mesh check. Each edge count and measurement has its own row. Pick an overhang threshold or move the Z section through the interior.
-2. Select **Layers** for a filament preview, starting at **0.20 mm**. In **Material**, pick a color and finish. The layer pattern is generated on the GPU and fades below pixel size. Solid view stays smooth. This is a surface approximation, not a G-code simulation.
+2. Select **Layers** for a filament preview, starting at **0.20 mm**. Use **−** and **+** beside the layer number or enter a Z height in millimetres. All parts share a build plane. Lines are grouped when zoomed out and resolve into individual layers up close. The preview illustrates the surface. Check the actual toolpaths in your slicer.
 3. With multiple parts in one view, use **Material** to isolate, hide, color or align individual parts. **Tools** combines loaded tabs on a new plate, compares print orientations and arranges parts with clearance. Review the result before slicing.
 4. Choose **Open in slicer** to send the visible geometry as an STL copy. Pick an installed slicer or browse to its local executable. Colors and source assembly metadata are absent from STL.
 
@@ -83,7 +83,7 @@ Keep companion files next to the model. The viewer focuses on surfaces. It omits
 
 ## Inspect a model
 
-Open **More → Keyboard shortcuts** to customize 21 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
+Open **More → Keyboard shortcuts** to customize 26 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
 
 Drop files into the window or press **Ctrl+O**. When you select several files, choose **All on one new plate** or **One tab per file**. On a shared plate, FacetDeck keeps each file together as one selectable part and leaves 3 mm between parts. If the layout exceeds the configured bed, you can still inspect the whole selection. Existing tabs stay open.
 
@@ -92,8 +92,9 @@ With separate tabs, the visible file loads first. Click a waiting tab to load it
 Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
 
 - **Browse a folder.** Press **←** or **→** or use the arrows in the footer. FacetDeck steps through supported files in numeric filename order, so part 2 comes before part 10. It reuses the current tab, keeps edited or busy tabs open and selects an existing tab if the file is already open. Shared plates and generated fit tests stay separate.
-- **Compare revisions.** Turn on **Keep view** in the footer to carry rotation, zoom and pan between file tabs. Each model is still centered and scaled to its own largest dimension. Use the displayed dimensions for size comparisons. FacetDeck remembers this setting.
-
+- **Keep the camera.** Turn on **Keep view** in the footer to carry rotation, zoom and pan between file tabs. Each model is still centered and scaled to its own largest dimension. Use the comparison window for a common scale.
+- **Manage tabs.** Right-click a tab to pin it or close other unpinned tabs. **Ctrl+Shift+T** reopens a recently closed file or shared plate from its sources. Discarded edits and generated plates cannot be restored. **Ctrl+E** reveals a file in Explorer and **Ctrl+Shift+C** copies its path.
+- **Focus on the model.** Press **Tab** to hide the controls and **Esc** to bring them back. Hold **Shift** and double-click to zoom at the pointer. Click a dimension to copy it, or click the status bar values to copy all three dimensions.
 - **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
 - **Measure a fit.** Press **M** and pick two points on the model. Read the distance and X, Y and Z offsets. Press **Esc** to leave measurement mode.
 - **Check printability.** Open the 3D print panel to compare dimensions with your bed, count open and overused edges, inspect volume and highlight overhangs at an adjustable angle.
@@ -101,6 +102,18 @@ Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit th
 - **Export a copy.** Save a separate STL or pass an STL copy to a local slicer. Review supports, toolpaths and machine settings in the slicer before printing.
 
 Print checks assume Z up and one millimetre per display unit. Verify the scale of unitless files. Overhangs, orientation and packing are estimates. Repair can fill intentional openings. Section and filament previews affect appearance only. STL loses colors, assembly structure and units.
+
+### Compare model revisions
+
+When the active local file changes, choose **Reload**, **Compare** or **Ignore**. **Reload automatically** is optional. The old view stays available if the new export fails to load. Edited previews require an explicit choice.
+
+Right-click a tab and choose **Compare with…** to select another tab or file. Hold **Space** to see A and release to see B. Both use the same camera and physical scale. Choose **Original position** when both files have a shared coordinate frame, or **Align centers** to ignore placement. **Overlay** blends both versions. **Difference** shows added material in green and removed material in red, with volumes in mm³. This calculation requires closed solids and accepts up to 500,000 input triangles combined and 500,000 per result. Check that the source units match.
+
+### Position parts on a print bed
+
+Select **Tools → Lay face on bed** and click an outer face. On a shared plate only that part turns. Use **Tools → Align parts** to pick the moving part (orange) and its reference (blue) in the view. Align a minimum, center or maximum on X, Y or Z. Use **Place** to stack parts or put them side by side with a gap, or **Offset** to enter precise translations. **Ctrl+Z** undoes the last edit.
+
+The Z section fills cuts in consistently oriented, closed solids in orange and preserves openings. Inspect broken meshes with **Check mesh** first. Moving the section does not alter the exported geometry.
 
 ## Run from source
 

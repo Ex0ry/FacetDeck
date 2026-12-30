@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-from facetdeck.assembly import align, compose
+from facetdeck.assembly import align, compose, picked_part
 from facetdeck.models import prepare
 from facetdeck.printing import export_stl
 
@@ -18,8 +18,26 @@ def main():
     model = prepare(np.concatenate([first.triangles, second.triangles]), "step")
     original = model[0].copy()
     groups = [("base", 0, 12), ("top", 12, 24)]
+    dense = (np.repeat(model[0], 16, axis=0), model[1], model[2])
+    dense_groups = [(name, start * 16, stop * 16) for name, start, stop in groups]
     colors = [(1, 0, 0), (0, 0, 1)]
     offsets = [(1, 2, 3), (4, 5, 6)]
+    for axis, center, half_difference in [(0, -24, 3), (1, -28, 6), (2, -8, -3)]:
+        for mode, factor in [("min", -1), ("center", 0), ("max", 1)]:
+            expected = list(offsets[1])
+            expected[axis] = center + factor * half_difference
+            actual = align(model, groups, offsets, 1, 0, mode, axis=axis)
+            np.testing.assert_allclose(actual, expected, atol=1e-5)
+            assert align(dense, dense_groups, offsets, 1, 0, mode, axis=axis) == actual
+    for mode, axis, separation in [("stack", 2, 9), ("beside", 0, 7)]:
+        touching = align(model, groups, offsets, 1, 0, mode, gap=0)
+        spaced = align(model, groups, offsets, 1, 0, mode, gap=1.25)
+        np.testing.assert_allclose(spaced[axis] - touching[axis], 1.25)
+        np.testing.assert_allclose(touching[axis], [-24, -28, -8][axis] + separation, atol=1e-5)
+    ranges = [("a", 0, 2), ("hidden", 2, 8), ("c", 8, 11)]
+    assert [picked_part(ranges, [True, False, True], i) for i in range(5)] == [0, 0, 2, 2, 2]
+    with np.testing.assert_raises(ValueError):
+        picked_part(ranges, [True, False, True], 5)
     for mode, extent in [
         ("center", [10, 20, 12]),
         ("stack", [10, 20, 18]),

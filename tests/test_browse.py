@@ -91,10 +91,17 @@ def main():
         wait_for(lambda: paths[1] in win.folder.cache)
         assert viewer.SETTINGS.value("recent", type=list)[0] != paths[1]
         with patch.object(models, "load_parts", side_effect=AssertionError):
+            win.activateWindow()
+            assert QTest.qWaitForWindowActive(win)
             win.view.setFocus()
-            QTest.keyClick(win, Qt.Key_Right)
+            QTest.keyClick(win.view, Qt.Key_Right)
             settle()
-            assert win.active == paths[1] and "model" in win.items[paths[1]]
+            assert win.active == paths[1] and "model" in win.items[paths[1]], (
+                win.active,
+                win.items[win.active].get("error"),
+                win.isActiveWindow(),
+                win.shortcuts.bindings["Right"][0].isEnabled(),
+            )
             assert win.tabs.count() == 3 and win.tabs.tabData(0) == paths[1]
             assert pose() == original and not win.view.grabFramebuffer().isNull()
             capture("browse")

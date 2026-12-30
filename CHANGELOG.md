@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+### Inspect, compare and align parts
+
+Click **Tools → Lay face on bed** and choose the face that should sit on the bed. On a shared plate, choose **Align parts** and pick the moving part and its reference directly in the view. Align one axis at a time, stack parts with a gap or enter offsets. Use **Ctrl+Z** to undo.
+
+**Layers** now shows the whole plate at a common height. Step through individual layers or enter a Z height. Orange faces mark the cut through a closed solid. Through holes stay open.
+
+Re-export a local file to see a reload prompt. Compare the new revision first, or enable automatic reload for unchanged previews. Right-click a tab to compare two files at the same scale. Hold **Space** for A and release for B, overlay them, or calculate the material added and removed between closed solids.
+
+The viewer caches GPU geometry and camera bounds, builds a spatial index for measurement and reduces render resolution while moving large meshes. Pin important tabs, reopen recently closed files, copy dimensions, or press **Tab** to focus on the model.
+
 ## 0.5.0
 
 ### Browse and compare model revisions

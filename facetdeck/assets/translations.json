@@ -1068,5 +1068,315 @@
     "en": "Close",
     "fr": "Fermer",
     "es": "Cerrar"
+  },
+  "Anklicken": {
+    "en": "Pick in view",
+    "es": "Elegir en vista",
+    "fr": "Choisir en 3D"
+  },
+  "Anordnen": {
+    "en": "Place",
+    "es": "Colocar",
+    "fr": "Placer"
+  },
+  "Versatz": {
+    "en": "Offset",
+    "es": "Desfase",
+    "fr": "Décalage"
+  },
+  "Min": {
+    "en": "Min",
+    "es": "Mín",
+    "fr": "Min"
+  },
+  "Mitte": {
+    "en": "Center",
+    "es": "Centro",
+    "fr": "Centre"
+  },
+  "Max": {
+    "en": "Max",
+    "es": "Máx",
+    "fr": "Max"
+  },
+  "Relativ zur Ausgangsposition": {
+    "en": "Relative to the original position",
+    "es": "Respecto a la posición inicial",
+    "fr": "Par rapport à la position initiale"
+  },
+  "Bewegliches Teil": {
+    "en": "Part to move",
+    "es": "Pieza a mover",
+    "fr": "Pièce à déplacer"
+  },
+  "Bewegliches Teil ausgeblendet": {
+    "en": "Moving part hidden",
+    "es": "Pieza a mover oculta",
+    "fr": "Pièce à déplacer masquée"
+  },
+  "Referenzteil ausgeblendet": {
+    "en": "Reference part hidden",
+    "es": "Pieza de referencia oculta",
+    "fr": "Pièce de référence masquée"
+  },
+  "Referenzteil anklicken": {
+    "en": "Click the reference part",
+    "es": "Haz clic en la pieza de referencia",
+    "fr": "Cliquez sur la pièce de référence"
+  },
+  "Zu bewegendes Teil anklicken": {
+    "en": "Click the part to move",
+    "es": "Haz clic en la pieza a mover",
+    "fr": "Cliquez sur la pièce à déplacer"
+  },
+  "Modelle vergleichen": {
+    "en": "Compare models",
+    "es": "Comparar modelos",
+    "fr": "Comparer les modèles"
+  },
+  "Überlagerung": {
+    "en": "Overlay",
+    "es": "Superposición",
+    "fr": "Superposition"
+  },
+  "Differenz": {
+    "en": "Difference",
+    "es": "Diferencia",
+    "fr": "Différence"
+  },
+  "Ausrichtung": {
+    "en": "Alignment",
+    "es": "Alineación",
+    "fr": "Alignement"
+  },
+  "Originalposition": {
+    "en": "Original position",
+    "es": "Posición original",
+    "fr": "Position d’origine"
+  },
+  "Mittig ausrichten": {
+    "en": "Align centers",
+    "es": "Alinear centros",
+    "fr": "Aligner les centres"
+  },
+  "Leertaste halten für A, loslassen für B": {
+    "en": "Hold Space for A, release for B",
+    "es": "Mantén Espacio para A, suelta para B",
+    "fr": "Maintenir Espace pour A, relâcher pour B"
+  },
+  "Volumen (mm³)": {
+    "en": "Volume (mm³)",
+    "es": "Volumen (mm³)",
+    "fr": "Volume (mm³)"
+  },
+  "Vergleich wird berechnet …": {
+    "en": "Calculating comparison…",
+    "es": "Calculando comparación…",
+    "fr": "Calcul de la comparaison…"
+  },
+  "● Hinzugefügt  {v} mm³": {
+    "en": "● Added  {v} mm³",
+    "es": "● Añadido  {v} mm³",
+    "fr": "● Ajouté  {v} mm³"
+  },
+  "● Entfernt  {v} mm³": {
+    "en": "● Removed  {v} mm³",
+    "es": "● Eliminado  {v} mm³",
+    "fr": "● Retiré  {v} mm³"
+  },
+  "Kein Volumenunterschied.": {
+    "en": "No material added or removed.",
+    "es": "No se añadió ni eliminó material.",
+    "fr": "Aucun ajout ni retrait de matière."
+  },
+  "„Differenz“ berechnet die Volumenänderungen.": {
+    "en": "Select “Difference” to calculate volume changes.",
+    "es": "Selecciona «Diferencia» para calcular los cambios de volumen.",
+    "fr": "Sélectionnez « Différence » pour calculer les changements de volume."
+  },
+  "Links drehen  ·  Rechts verschieben  ·  Rad zoomen": {
+    "en": "Left drag to rotate  ·  Right drag to pan  ·  Scroll to zoom",
+    "es": "Izquierda para girar  ·  Derecha para mover  ·  Rueda para acercar",
+    "fr": "Bouton gauche pour pivoter  ·  Droit pour déplacer  ·  Molette pour zoomer"
+  },
+  "Die ursprüngliche Position fehlt.": {
+    "en": "The original position is unavailable.",
+    "es": "La posición original no está disponible.",
+    "fr": "La position d’origine est indisponible."
+  },
+  "Die Modelle sind für die Volumenberechnung zu komplex.": {
+    "en": "The models are too complex for volume calculation.",
+    "es": "Los modelos son demasiado complejos para calcular el volumen.",
+    "fr": "Les modèles sont trop complexes pour le calcul du volume."
+  },
+  "Für die Differenz sind zwei geschlossene Volumenkörper erforderlich.": {
+    "en": "The difference requires two closed solids.",
+    "es": "La diferencia requiere dos sólidos cerrados.",
+    "fr": "Le calcul de la différence nécessite deux solides fermés."
+  },
+  "Die Volumendifferenz konnte nicht berechnet werden.": {
+    "en": "The volume difference could not be calculated.",
+    "es": "No se pudo calcular la diferencia de volumen.",
+    "fr": "Impossible de calculer la différence de volume."
+  },
+  "Datei wurde geändert": {
+    "en": "File changed on disk",
+    "es": "El archivo ha cambiado en el disco",
+    "fr": "Le fichier a été modifié sur le disque"
+  },
+  "Automatisch neu laden": {
+    "en": "Reload automatically",
+    "es": "Recargar automáticamente",
+    "fr": "Recharger automatiquement"
+  },
+  "Vergleichen": {
+    "en": "Compare",
+    "es": "Comparar",
+    "fr": "Comparer"
+  },
+  "Ignorieren": {
+    "en": "Ignore",
+    "es": "Ignorar",
+    "fr": "Ignorer"
+  },
+  "Geschlossenen Tab wieder öffnen": {
+    "en": "Reopen closed tab",
+    "es": "Volver a abrir la pestaña cerrada",
+    "fr": "Rouvrir l’onglet fermé"
+  },
+  "Im Explorer anzeigen": {
+    "en": "Show in File Explorer",
+    "es": "Mostrar en el Explorador de archivos",
+    "fr": "Afficher dans l’Explorateur de fichiers"
+  },
+  "Dateipfad kopieren": {
+    "en": "Copy file path",
+    "es": "Copiar ruta del archivo",
+    "fr": "Copier le chemin du fichier"
+  },
+  "Tab anheften": {
+    "en": "Pin tab",
+    "es": "Fijar pestaña",
+    "fr": "Épingler l’onglet"
+  },
+  "Tab lösen": {
+    "en": "Unpin tab",
+    "es": "Desfijar pestaña",
+    "fr": "Détacher l’onglet"
+  },
+  "Andere Tabs schließen": {
+    "en": "Close other tabs",
+    "es": "Cerrar las demás pestañas",
+    "fr": "Fermer les autres onglets"
+  },
+  "Vergleichen mit…": {
+    "en": "Compare with…",
+    "es": "Comparar con…",
+    "fr": "Comparer avec…"
+  },
+  "Datei auswählen…": {
+    "en": "Choose file…",
+    "es": "Elegir archivo…",
+    "fr": "Choisir un fichier…"
+  },
+  "Datei konnte im Explorer nicht angezeigt werden.": {
+    "en": "Could not show the file in File Explorer.",
+    "es": "No se pudo mostrar el archivo en el Explorador de archivos.",
+    "fr": "Impossible d’afficher le fichier dans l’Explorateur de fichiers."
+  },
+  "Sichtbar": {
+    "en": "Visible",
+    "es": "Visible",
+    "fr": "Visible"
+  },
+  "Nur Modell anzeigen": {
+    "en": "Model only",
+    "es": "Solo el modelo",
+    "fr": "Modèle seul"
+  },
+  "Mit Esc die Bedienelemente einblenden": {
+    "en": "Press Esc to show controls",
+    "es": "Pulsa Esc para mostrar los controles",
+    "fr": "Appuyez sur Échap pour afficher les commandes"
+  },
+  "Die Datei wurde während des Ladens geändert.": {
+    "en": "The file changed while loading.",
+    "es": "El archivo cambió durante la carga.",
+    "fr": "Le fichier a changé pendant le chargement."
+  },
+  "Laden fehlgeschlagen. Die bisherige Ansicht bleibt erhalten.": {
+    "en": "Loading failed. The previous view is still open.",
+    "es": "Error al cargar. Se conserva la vista anterior.",
+    "fr": "Échec du chargement. La vue précédente reste ouverte."
+  },
+  "Abmessungen kopieren": {
+    "en": "Copy dimensions",
+    "es": "Copiar dimensiones",
+    "fr": "Copier les dimensions"
+  },
+  "Kopieren": {
+    "en": "Copy",
+    "es": "Copiar",
+    "fr": "Copier"
+  },
+  "Kopiert": {
+    "en": "Copied",
+    "es": "Copiado",
+    "fr": "Copié"
+  },
+  "Fläche aufs Druckbett legen": {
+    "en": "Lay face on bed",
+    "es": "Apoyar una cara en la base",
+    "fr": "Poser une face sur le plateau"
+  },
+  "Eine Fläche am Modell anklicken, die unten liegen soll.": {
+    "en": "Click the face that should be on the bottom.",
+    "es": "Selecciona la cara que debe quedar abajo.",
+    "fr": "Cliquez sur la face qui doit reposer sur le plateau."
+  },
+  "Klicke die Fläche an, die auf dem Druckbett liegen soll.": {
+    "en": "Click the face to place on the print bed.",
+    "es": "Haz clic en la cara que debe apoyarse en la base.",
+    "fr": "Cliquez sur la face à poser sur le plateau."
+  },
+  "Fläche auf Druckbett gelegt": {
+    "en": "Face placed on bed",
+    "es": "Cara apoyada en la base",
+    "fr": "Face posée sur le plateau"
+  },
+  "Bitte eine sichtbare Modellfläche anklicken.": {
+    "en": "Click a visible model face.",
+    "es": "Haz clic en una cara visible del modelo.",
+    "fr": "Cliquez sur une face visible du modèle."
+  },
+  "Wähle eine äußere Fläche, auf der das Teil aufliegen kann.": {
+    "en": "Select an outer face that can support the part.",
+    "es": "Selecciona una cara exterior que pueda sostener la pieza.",
+    "fr": "Choisissez une face extérieure pouvant soutenir la pièce."
+  },
+  "Schicht": {
+    "en": "Layer",
+    "es": "Capa",
+    "fr": "Couche"
+  },
+  "Vorherige Schicht": {
+    "en": "Previous layer",
+    "es": "Capa anterior",
+    "fr": "Couche précédente"
+  },
+  "Nächste Schicht": {
+    "en": "Next layer",
+    "es": "Capa siguiente",
+    "fr": "Couche suivante"
+  },
+  "Teile ausrichten": {
+    "en": "Align parts",
+    "es": "Alinear piezas",
+    "fr": "Aligner les pièces"
+  },
+  "Auswahl farbig markieren": {
+    "en": "Highlight selected parts",
+    "es": "Resaltar las piezas seleccionadas",
+    "fr": "Colorer la sélection"
   }
 }
