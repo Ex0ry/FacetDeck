@@ -14,7 +14,7 @@ try {
     Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage
     $payload = Join-Path $stage 'FacetDeck'
     $icon = Join-Path $payload 'facetdeck\assets\FacetDeck.ico'
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/win32icon:$icon" "/out:$payload\FacetDeck.exe" "$payload\windows\Launcher.cs" | Out-Host
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/win32icon:$icon" "/out:$payload\FacetDeck.exe" "$payload\windows\Launcher.cs" "$payload\windows\OpenRequest.cs" | Out-Host
     if ($LASTEXITCODE) {throw 'Launcher compilation failed.'}
     & $compiler /Q "/DVersion=$version" "/DPayload=$payload" "/O$($zip.DirectoryName)" "$PSScriptRoot\..\windows\FacetDeck.iss" | Out-Host
     if ($LASTEXITCODE) {throw 'Windows installer compilation failed.'}

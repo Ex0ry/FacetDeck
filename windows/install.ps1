@@ -38,7 +38,7 @@ if (!(Test-Path .\.venv\Scripts\pythonw.exe)) {
     throw 'Missing runtime. Run Setup.cmd or uv sync --locked first.'
 }
 if (!$Wizard) {
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:facetdeck\assets\FacetDeck.ico /out:FacetDeck.exe windows\Launcher.cs
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:facetdeck\assets\FacetDeck.ico /out:FacetDeck.exe windows\Launcher.cs windows\OpenRequest.cs
     if ($LASTEXITCODE) {throw 'Launcher'}
 } elseif (!(Test-Path $exe)) { throw 'Missing launcher' }
 if ($SkipRegistration) {return}

@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from facetdeck import i18n
+from facetdeck import __version__, i18n
 from facetdeck.i18n import number, tr
 from facetdeck.shortcuts import Shortcuts
 
@@ -54,17 +54,43 @@ def error(*args):
 class Reader(QThread):
     done = Signal(str, object, str)
 
-    def __init__(self, path):
+    def __init__(self, path, sources, bedsize, first=None):
         super().__init__()
         self.path = path
+        self.sources = sources
+        self.bedsize = bedsize
+        self.first = first
+        self.transfer_to = None
 
     def run(self):
+        source = None
         try:
-            from facetdeck.models import load_parts
+            from facetdeck.models import MAX_PARTS, load, load_parts
 
-            self.done.emit(self.path, load_parts(Path(self.path)), "")
+            if not self.sources:
+                result = load_parts(Path(self.path))
+            else:
+                from facetdeck.packing import file_plate
+
+                if len(self.sources) > MAX_PARTS:
+                    raise ValueError(
+                        tr("Maximal {count} Dateien pro Platte.").format(count=MAX_PARTS)
+                    )
+                models = [self.first] if self.first is not None else []
+                for source in self.sources[len(models) :]:
+                    if self.isInterruptionRequested():
+                        return
+                    models.append(load(Path(source)))
+                source = None
+                if self.isInterruptionRequested():
+                    return
+                result = file_plate(models, [Path(p).stem for p in self.sources], self.bedsize)
+            self.done.emit(self.path, result, "")
         except Exception as exc:  # noqa: BLE001 - importer errors cross the Qt thread boundary
-            self.done.emit(self.path, None, str(exc) or "Fehler beim Einlesen.")
+            message = str(exc) or "Fehler beim Einlesen."
+            if source:
+                message = Path(source).name + "\n" + tr(message)
+            self.done.emit(self.path, None, message)
 
 
 class Window(QWidget):
@@ -97,7 +123,11 @@ class Window(QWidget):
         brand = QLabel("FacetDeck")
         brand.setObjectName("brand")
         bar.addWidget(brand)
-        bar.addSpacing(24)
+        version = QLabel(f"v{__version__}")
+        version.setObjectName("version")
+        version.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        bar.addWidget(version)
+        bar.addSpacing(10)
 
         self.shortcuts = Shortcuts(self, SETTINGS)
 
@@ -230,6 +260,11 @@ class Window(QWidget):
         self.items = {}
         self.jobs = []
         self.reader = None
+        self.external_paths = []
+        self.preview = None
+        self.external_timer = QTimer(self)
+        self.external_timer.setSingleShot(True)
+        self.external_timer.timeout.connect(self.flush_external)
         from facetdeck.updates import Updates
 
         self.updates = Updates(self, SETTINGS)
@@ -292,8 +327,87 @@ class Window(QWidget):
             SETTINGS.value("folder", ""),
             tr("3D-Modelle (") + PATTERNS,
         )
-        for path in paths:
-            self.open(path)
+        self.open_paths(paths)
+
+    def queue_external(self, paths):
+        # Explorer can launch one process per selected file. Load the first one
+        # immediately. Only the decision to group a burst needs a timer.
+        if not paths:
+            self.open("")
+            return
+        if not self.external_paths and not QApplication.activeModalWidget():
+            if len(paths) > 1:
+                self.open_paths(paths)
+                return
+            previous = self.active
+            count = self.tabs.count()
+            self.open(paths[0])
+            self.preview = (previous, self.active, self.items[self.active])
+            if self.tabs.count() > count:
+                self.items[self.active]["pending_recent"] = True
+        self.external_paths.extend(paths)
+        self.external_timer.start(250)
+
+    def flush_external(self):
+        if QApplication.activeModalWidget():
+            self.external_timer.start(250)
+            return
+        paths, self.external_paths = self.external_paths, []
+        preview, self.preview = self.preview, None
+        self.open_paths(paths, preview)
+
+    def open_paths(self, paths, preview=None):
+        paths = [str(p) for p in dict.fromkeys(Path(p).absolute() for p in paths if p)]
+        if not paths:
+            return
+        mode = "tabs"
+        if len(paths) > 1:
+            from facetdeck.tabs import choose_layout
+
+            self.open("")
+            mode = choose_layout(self, len(paths))
+        first = None
+        pending = None
+        if preview:
+            previous, key, item = preview
+            if self.items.get(key) is item:
+                temporary = item.pop("pending_recent", False)
+                busy = self.panel.task and self.panel.task.item is item
+                if temporary and mode != "tabs" and not item.get("modified") and not busy:
+                    first = item.get("model")
+                    if self.reader and self.reader.path == key and first is None:
+                        pending = self.reader
+                    self.close_tab(self.tab_index(key))
+                elif temporary and "model" in item:
+                    self.remember([key])
+                if mode is None and previous in self.items:
+                    self.tabs.setCurrentIndex(self.tab_index(previous))
+        if mode == "tabs":
+            for path in paths[1 if preview else 0 :]:
+                self.open(path)
+        elif mode == "plate":
+            from uuid import uuid4
+
+            token = str(Path(paths[0]).with_name("FacetDeck-" + uuid4().hex + ".stl"))
+            item = {
+                "sources": paths,
+                "title": tr("Druckbett") + ".stl",
+                "initial_view": "samples",
+            }
+            if first is not None:
+                item["first"] = first
+            elif pending:
+                # The worker may still be tessellating the first CAD file.
+                pending.transfer_to = token
+            self.add_file_tab(token, item)
+
+    def tab_index(self, key):
+        return next(i for i in range(self.tabs.count()) if self.tabs.tabData(i) == key)
+
+    def remember(self, sources):
+        recent = SETTINGS.value("recent", [], type=list)
+        SETTINGS.setValue("recent", list(dict.fromkeys([*sources, *recent]))[:10])
+        SETTINGS.setValue("folder", str(Path(sources[0]).parent))
 
     def history(self):
         m = QMenu(self)
@@ -315,6 +429,7 @@ class Window(QWidget):
         m.addAction(tr("Tastenkürzel"), self.edit_shortcuts)
         m.addAction(tr("Standard-Apps …"), self.defaults)
         m.addSeparator()
+        m.addAction(f"FacetDeck v{__version__}").setEnabled(False)
         self.updates.add_menu(m)
         m.addSeparator()
         for key, label, callback in [
@@ -359,10 +474,15 @@ class Window(QWidget):
             e.acceptProposedAction()
 
     def dropEvent(self, e):
-        for u in e.mimeData().urls():
-            if u.isLocalFile() and Path(u.toLocalFile()).suffix.lower()[1:] in TYPES:
-                self.open(u.toLocalFile())
-        e.acceptProposedAction()
+        paths = [
+            u.toLocalFile()
+            for u in e.mimeData().urls()
+            if u.isLocalFile() and Path(u.toLocalFile()).suffix.lower()[1:] in TYPES
+        ]
+        if paths:
+            e.setDropAction(Qt.CopyAction)
+            e.accept()
+            self.open_paths(paths)
 
     def open(self, path):
         # Closing during a read hides the window until the worker stops.
@@ -378,12 +498,15 @@ class Window(QWidget):
             if self.tabs.tabData(i).casefold() == path.casefold():
                 self.tabs.setCurrentIndex(i)
                 return
-        self.items[path] = {}
+        self.add_file_tab(path, {})
+
+    def add_file_tab(self, path, item):
+        self.items[path] = item
         self.tabs.show()
         self.tabs.blockSignals(True)
-        i = self.tabs.addTab(Path(path).name.replace("&", "&&"))
+        i = self.tabs.addTab(item.get("title", Path(path).name).replace("&", "&&"))
         self.tabs.setTabData(i, path)
-        self.tabs.setTabToolTip(i, path)
+        self.tabs.setTabToolTip(i, "\n".join(item.get("sources", [path])))
         self.tabs.setCurrentIndex(i)
         self.tabs.blockSignals(False)
         self.switch(i)
@@ -395,6 +518,8 @@ class Window(QWidget):
                 return
             if not self.discard(path):
                 return
+            if self.reader and self.reader.path == path and self.reader.sources:
+                self.reader.requestInterruption()
             del self.items[path]
             self.tabs.removeTab(i)
 
@@ -433,7 +558,10 @@ class Window(QWidget):
             and self.active not in self.jobs
             and self.discard(self.active)
         ):
-            self.items[self.active] = {}
+            item = self.items[self.active]
+            self.items[self.active] = {
+                k: item[k] for k in ("sources", "title", "initial_view") if k in item
+            }
             self.switch(self.tabs.currentIndex())
 
     def switch(self, i):
@@ -471,7 +599,9 @@ class Window(QWidget):
             )
             self.info.setText(tr("Ladefehler"))
         else:
-            self.message.setText(Path(path).name + tr("\n\nModell wird geladen …"))
+            self.message.setText(
+                item.get("title", Path(path).name) + tr("\n\nModell wird geladen …")
+            )
             self.info.setText(tr("Lädt …"))
             if path not in self.jobs:
                 self.jobs.append(path)
@@ -481,7 +611,10 @@ class Window(QWidget):
         if self.reader or not self.jobs:
             return
         path = self.jobs[0]
-        self.reader = Reader(path)
+        item = self.items[path]
+        self.reader = Reader(
+            path, item.get("sources"), self.panel.bedsize.copy(), item.pop("first", None)
+        )
         self.reader.done.connect(self.loaded)
         self.reader.finished.connect(self.finished)
         self.reader.start()
@@ -497,6 +630,8 @@ class Window(QWidget):
             QApplication.instance().quit()
 
     def loaded(self, path, model, err):
+        if self.reader and self.reader.transfer_to in self.items and not err:
+            self.items[self.reader.transfer_to]["first"] = model[0]
         if path not in self.items:
             return
         if err:
@@ -506,9 +641,8 @@ class Window(QWidget):
             self.items[path].update(model=mesh, groups=groups)
             if len(groups) > 1:
                 self.items[path]["source_model"] = mesh
-            recent = SETTINGS.value("recent", [], type=list)
-            SETTINGS.setValue("recent", ([path] + [p for p in recent if p != path])[:10])
-            SETTINGS.setValue("folder", str(Path(path).parent))
+            if not self.items[path].get("pending_recent"):
+                self.remember(self.items[path].get("sources", [path]))
             # Only the active tab needs GPU storage. Evict old CPU meshes over budget.
             total = 0
             for key in sorted(
@@ -545,14 +679,8 @@ class Window(QWidget):
         if self.view.data is not data:
             self.view.set_measuring(False)
         self.view.data = data
-        if len(item.get("groups", [])) > 1 and "face_colors" not in item:
-            import numpy as np
-
-            from facetdeck.materials import state_for
-
-            item["face_colors"] = np.tile(
-                np.array(state_for(item)["colors"][0], dtype="f4"), (len(data), 1)
-            )
+        # A new plate has one uniform material. Only upload per-face colors
+        # after parts have been individually edited.
         self.view.face_colors = item.get("face_colors")
         self.view.layer_height = item.get("height", 0.2) if item.get("mode") == "layers" else 0
         self.view.tint = item.get("tint", (0.82, 0.83, 0.86))
@@ -714,9 +842,30 @@ class Window(QWidget):
             event.ignore()
             return
         if self.reader:
+            if self.reader.sources:
+                self.reader.requestInterruption()
             self.jobs = self.jobs[:1]
             self.hide()
             event.ignore()
+
+
+def forward_paths(paths):
+    # Retain the single-path line protocol. Windows filenames cannot contain NUL.
+    client = QLocalSocket()
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        client.connectToServer(NAME)
+        if client.waitForConnected(150):
+            client.write(("\0".join(paths) + "\n").encode())
+            client.flush()
+            return bool(
+                (client.bytesAvailable() or client.waitForReadyRead(10000))
+                and bytes(client.readAll()).startswith(b"OK")
+            )
+        # A concurrent launch can hold the lock before the server starts listening.
+        client.abort()
+        time.sleep(0.03)
+    return False
 
 
 def main():
@@ -727,29 +876,28 @@ def main():
     fmt.setSamples(4)
     QSurfaceFormat.setDefaultFormat(fmt)
     app = QApplication(sys.argv[:1])
+    app.setApplicationVersion(__version__)
     sys.excepthook = error
-    path = sys.argv[1] if len(sys.argv) > 1 else ""
+    paths = [str(Path(p).absolute()) for p in sys.argv[1:] if p]
     lock = QLockFile(
         QStandardPaths.writableLocation(QStandardPaths.TempLocation) + "/" + NAME + ".lock"
     )
     primary = lock.tryLock(0)
     if not primary:
-        client = QLocalSocket()
-        client.connectToServer(NAME)
-        if client.waitForConnected(1500):
-            client.write((path + "\n").encode())
-            client.flush()
-            if (client.bytesAvailable() or client.waitForReadyRead(3000)) and bytes(
-                client.readAll()
-            ).startswith(b"OK"):
-                return
-            client.abort()
-        # A previous window may have closed between connection and delivery.
-        # Keep this window as an independent viewer if the first one is stuck.
-        primary = lock.tryLock(500)
-    win = Window()
+        if forward_paths(paths):
+            return
+        # The owner may have closed while we were connecting. Never create an
+        # independent window just because another instance is still starting.
+        if not lock.tryLock(500):
+            QMessageBox.warning(
+                None, "FacetDeck", tr("FacetDeck antwortet nicht. Bitte versuche es erneut.")
+            )
+            return
     server = QLocalServer()
     server.setSocketOptions(QLocalServer.UserAccessOption)
+    if not server.listen(NAME):
+        raise RuntimeError(server.errorString())
+    win = Window()
 
     def accept():
         while server.hasPendingConnections():
@@ -757,19 +905,18 @@ def main():
 
             def receive(peer=socket):
                 if peer.canReadLine():
-                    win.open(bytes(peer.readLine()).decode().rstrip("\r\n"))
+                    line = bytes(peer.readLine()).decode().rstrip("\r\n")
                     peer.write(b"OK")
                     peer.disconnectFromServer()
+                    win.queue_external(line.split("\0") if line else [])
 
             socket.disconnected.connect(socket.deleteLater)
             socket.readyRead.connect(receive)
             receive()
 
     server.newConnection.connect(accept)
-    if primary and not server.listen(NAME):
-        raise RuntimeError(server.errorString())
     win.show()
-    QTimer.singleShot(0, lambda: win.open(path))
+    QTimer.singleShot(0, lambda: win.queue_external(paths))
     QTimer.singleShot(3000, win.updates.start)
     app.exec()
 

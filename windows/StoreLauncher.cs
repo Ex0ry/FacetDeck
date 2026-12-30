@@ -6,7 +6,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("FacetDeck")]
 [assembly: AssemblyProduct("FacetDeck")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
 
 class StoreLauncher {
     [STAThread]
@@ -17,10 +17,8 @@ class StoreLauncher {
             var start = new ProcessStartInfo(python, "-I -B -m facetdeck.viewer");
             start.WorkingDirectory = root;
             start.UseShellExecute = false;
-            if (args.Length > 0) {
-                start.Arguments += " \"" + Path.GetFullPath(args[0]) + "\"";
-            }
-            using (Process child = Process.Start(start)) {
+            using (Process child = OpenRequest.Start(start, args)) {
+                if (child == null) return 0;
                 child.WaitForExit();
                 if (child.ExitCode != 0) {
                     MessageBox.Show("FacetDeck exited with code " + child.ExitCode, "FacetDeck");

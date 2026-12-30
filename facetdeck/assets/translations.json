@@ -4,6 +4,31 @@
     "es": "Abrir",
     "fr": "Ouvrir"
   },
+  "Wie möchtest du {count} Dateien öffnen?": {
+    "en": "How would you like to open {count} files?",
+    "es": "¿Cómo quieres abrir los {count} archivos?",
+    "fr": "Comment ouvrir ces {count} fichiers ?"
+  },
+  "Alle auf einer neuen Platte": {
+    "en": "All on one new plate",
+    "es": "Todos en una placa nueva",
+    "fr": "Tous sur un nouveau plateau"
+  },
+  "Ein Tab pro Datei": {
+    "en": "One tab per file",
+    "es": "Una pestaña por archivo",
+    "fr": "Un onglet par fichier"
+  },
+  "Maximal {count} Dateien pro Platte.": {
+    "en": "A plate can hold up to {count} files.",
+    "es": "Máximo de {count} archivos por placa.",
+    "fr": "Un plateau peut contenir jusqu’à {count} fichiers."
+  },
+  "FacetDeck antwortet nicht. Bitte versuche es erneut.": {
+    "en": "FacetDeck is not responding. Please try again.",
+    "es": "FacetDeck no responde. Vuelve a intentarlo.",
+    "fr": "FacetDeck ne répond pas. Veuillez réessayer."
+  },
   "Zuletzt": {
     "en": "Recent",
     "es": "Recientes",

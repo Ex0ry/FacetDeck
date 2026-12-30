@@ -3,10 +3,70 @@
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import QAbstractButton, QTabBar
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QDialog,
+    QLabel,
+    QPushButton,
+    QTabBar,
+    QVBoxLayout,
+)
 
 from facetdeck.i18n import tr
+
+
+def _layout_icon(shared):
+    image = QPixmap(96, 64)
+    image.setDevicePixelRatio(2)
+    image.fill(Qt.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.setPen(QPen(QColor("#9297a3"), 1.4))
+    for x in [2] if shared else [2, 26]:
+        width = 44 if shared else 20
+        painter.drawRoundedRect(QRectF(x, 4, width, 24), 3, 3)
+        painter.drawLine(x, 10, x + width, 10)
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor("#ffb581"))
+    painter.drawRoundedRect(QRectF(11 if shared else 7, 14, 10, 10), 2, 2)
+    painter.drawEllipse(QRectF(27 if shared else 31, 14, 10, 10))
+    painter.end()
+    return QIcon(image)
+
+
+def choose_layout(parent, count):
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(tr("Modelle öffnen"))
+    dialog.setStyleSheet("""
+        QDialog, QLabel {background:#1d1e23;}
+        QLabel {font:600 12pt 'Segoe UI';padding-bottom:6px;}
+        QPushButton[choice="true"] {background:#292a31;border:1px solid #404149;
+            text-align:left;padding:10px 16px;font-weight:600;color:#f4f4f8;}
+        QPushButton[choice="true"]:hover, QPushButton[choice="true"]:focus {
+            background:#3e302a;border:1px solid #ffb581;color:#ffc59e;}
+    """)
+    layout = QVBoxLayout(dialog)
+    layout.setContentsMargins(22, 20, 22, 14)
+    layout.setSpacing(10)
+    layout.addWidget(QLabel(tr("Wie möchtest du {count} Dateien öffnen?").format(count=count)))
+    for mode, title in (
+        (1, tr("Alle auf einer neuen Platte")),
+        (2, tr("Ein Tab pro Datei")),
+    ):
+        button = QPushButton(_layout_icon(mode == 1), title)
+        button.setIconSize(QSize(56, 32))
+        button.setProperty("choice", True)
+        button.setCursor(Qt.PointingHandCursor)
+        button.clicked.connect(lambda checked=False, result=mode: dialog.done(result))
+        layout.addWidget(button)
+    cancel = QPushButton(tr("Abbrechen"))
+    cancel.clicked.connect(dialog.reject)
+    layout.addWidget(cancel, 0, Qt.AlignRight)
+    dialog.setFixedSize(dialog.sizeHint())
+    result = dialog.exec()
+    dialog.deleteLater()
+    return {1: "plate", 2: "tabs"}.get(result)
 
 
 class Close(QAbstractButton):

@@ -5,7 +5,7 @@ import trimesh
 
 from facetdeck.assembly import compose
 from facetdeck.models import prepare
-from facetdeck.packing import INVALID, NO_FIT, combine, pack
+from facetdeck.packing import INVALID, NO_FIT, combine, file_plate, pack
 
 
 def main():
@@ -49,6 +49,17 @@ def main():
         else:
             raise AssertionError("Invalid layout accepted")
     np.testing.assert_array_equal(initial, source[0])
+    # A new plate can turn a part to fit. Its normals and winding must follow.
+    for limits, expected in [([47, 18, 8], [41, 12, 7]), ([8, 8, 8], [33, 20, 7])]:
+        (data, size, ext), files = file_plate(models[:2], ["A", "B"], limits)
+        assert ext == "stl" and data.flags.c_contiguous and data.dtype == np.float32
+        assert files == [("A", 0, 12), ("B", 12, 24)]
+        np.testing.assert_allclose(size, expected, atol=1e-5)
+        points = data[:, :, :3].astype(float) * size.max()
+        np.testing.assert_allclose(points[:12, :, 2].min(), -3.5, atol=1e-5)
+        np.testing.assert_allclose(points[12:, :, 2].min(), -3.5, atol=1e-5)
+        assert points[12:, :, 0].min() - points[:12, :, 0].max() >= 3 - 1e-5
+        np.testing.assert_allclose(prepare(points, ext)[0], data, atol=1e-5)
     print("Print bed checks passed.")
 
 

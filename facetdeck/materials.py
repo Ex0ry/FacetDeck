@@ -182,7 +182,9 @@ class Materials(QWidget):
                 f"QPushButton {{background:{c};border:{edge};border-radius:14px;padding:0}} QPushButton:hover {{border:2px solid #ffb581}}"
             )
         self.custom.setText(tr("Eigene Farbe …") + "   " + selected.upper())
-        self.owner.view.tint = None if multi else item.get("tint", DEFAULT)
+        self.owner.view.tint = (
+            None if multi and "face_colors" in item else item.get("tint", DEFAULT)
+        )
         self.owner.view.filament = self.finish.currentText()
         self.owner.view.gloss = item.get("gloss", FINISHES["PLA"])
         self.owner.view.update()

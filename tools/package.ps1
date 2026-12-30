@@ -9,7 +9,7 @@ $files = @(
     'facetdeck/fit_samples.py', 'facetdeck/fit_dialog.py', 'facetdeck/updates.py',
     'facetdeck/assets/translations.json', 'facetdeck/assets/FacetDeck.ico', 'facetdeck/assets/theme.qss',
     'facetdeck/assets/formats.txt', 'pyproject.toml', 'uv.lock', 'README.md', 'CHANGELOG.md', 'LICENSE',
-    'THIRD_PARTY.md', 'windows/install.ps1', 'windows/associations.ps1', 'windows/Launcher.cs',
+    'THIRD_PARTY.md', 'windows/install.ps1', 'windows/associations.ps1', 'windows/Launcher.cs', 'windows/OpenRequest.cs',
     'Setup.cmd', 'windows/setup.ps1', 'docs/images/preview.png', 'docs/DEVELOPMENT.md'
 )
 $dest = [IO.Directory]::CreateDirectory($OutputDirectory).FullName

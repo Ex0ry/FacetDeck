@@ -621,7 +621,12 @@ class Inspector(QWidget):
         )
         if dest:
             path = Path(dest)
-            if path.resolve() in [Path(p).resolve() for p in self.owner.items]:
+            target = path.resolve()
+            if any(
+                target == Path(source).resolve()
+                for key, item in self.owner.items.items()
+                for source in item.get("sources", [key])
+            ):
                 QMessageBox.warning(self, "Export", tr("Bitte einen neuen Dateinamen wählen."))
                 return
             self.launch(path)

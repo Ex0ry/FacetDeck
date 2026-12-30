@@ -6,18 +6,18 @@ Use PowerShell 7 on Windows x64, uv, .NET Framework 4.x with its C# compiler, an
 
 ```powershell
 ./tools/package.ps1 -OutputDirectory ./dist
-./tools/portable.ps1 -Archive ./dist/FacetDeck-0.3.0-windows-x64.zip -OutputDirectory ./dist
+./tools/portable.ps1 -Archive ./dist/FacetDeck-0.4.0-windows-x64.zip -OutputDirectory ./dist
 ```
 
-The first command defines the source allowlist. Use only a reviewed ZIP from that command. The portable builder downloads a clean CPython 3.12.13 through uv and installs the release lockfile's hash-checked binary wheels into a private runtime. It copies the viewer package, license and third-party notices, then builds the launcher from `windows/StoreLauncher.cs`. The output is `FacetDeck-0.3.0-portable-x64.zip`. Extract the whole directory and start `FacetDeck/FacetDeck.exe`. No Python installation or network connection is required at launch.
+The first command defines the source allowlist. Use only a reviewed ZIP from that command. The portable builder downloads a clean CPython 3.12.13 through uv and installs the release lockfile's hash-checked binary wheels into a private runtime. It copies the viewer package, license and third-party notices, then builds the launcher from `windows/StoreLauncher.cs`. The output is `FacetDeck-0.4.0-portable-x64.zip`. Extract the whole directory and start `FacetDeck/FacetDeck.exe`. No Python installation or network connection is required at launch.
 
 ## Local MSIX validation
 
 ```powershell
-./tools/msix.ps1 -Archive ./dist/FacetDeck-0.3.0-portable-x64.zip -IdentityName FacetDeck.LocalTest -Publisher 'CN=LocalTest' -PublisherDisplayName 'Local Test' -OutputDirectory ./dist
+./tools/msix.ps1 -Archive ./dist/FacetDeck-0.4.0-portable-x64.zip -IdentityName FacetDeck.LocalTest -Publisher 'CN=LocalTest' -PublisherDisplayName 'Local Test' -OutputDirectory ./dist
 ```
 
-This example produces an unsigned local test package, `FacetDeck-0.3.0-x64.msix`. MakeAppx checks the manifest and package references during packing. The manifest declares a full-trust desktop application with a Start menu entry and Open With handlers from the archived `facetdeck/assets/formats.txt`. Logos come from the packaged FacetDeck icon. Windows controls each user's default app choices.
+This example produces an unsigned local test package, `FacetDeck-0.4.0-x64.msix`. MakeAppx checks the manifest and package references during packing. The manifest declares a full-trust desktop application with a Start menu entry and Open With handlers from the archived `facetdeck/assets/formats.txt`. Logos come from the packaged FacetDeck icon. Windows controls each user's default app choices.
 
 ## Store handoff
 

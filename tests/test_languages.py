@@ -10,9 +10,9 @@ from unittest.mock import patch
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
-from facetdeck import i18n, viewer
+from facetdeck import __version__, i18n, viewer
 
 
 def fields(text):
@@ -51,6 +51,7 @@ def main():
             window.change_language(code)
             app.processEvents()
             assert window.findChild(QPushButton, "open").text() == text
+            assert window.findChild(QLabel, "version").text() == f"v{__version__}"
             assert window.info.text() == i18n.tr("Bereit")
             assert window.panel.check.text() == i18n.tr("Netz prüfen")
             assert viewer.SETTINGS.value("language") == code

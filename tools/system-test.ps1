@@ -71,6 +71,8 @@ window.close()
         }
         if (!$window) {throw "Launcher failed to show a model in $root"}
         $handle = $window.MainWindowHandle
+        # This is a separate open, outside the Explorer multi-select burst.
+        Start-Sleep -Milliseconds 500
         $other = Join-Path $stage 'second part.stl'
         Copy-Item -LiteralPath $fixture -Destination $other -Force
         $second = Start-Process -FilePath "$root\FacetDeck.exe" -ArgumentList """$other""" -PassThru

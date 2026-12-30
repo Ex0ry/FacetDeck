@@ -33,7 +33,7 @@ try {
     Copy-Item -LiteralPath "$source\facetdeck" -Destination $site -Recurse
     Copy-Item -LiteralPath "$source\LICENSE", "$source\THIRD_PARTY.md" -Destination $app
     $icon = "$site\facetdeck\assets\FacetDeck.ico"
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/win32icon:$icon" "/out:$app\FacetDeck.exe" "$PSScriptRoot\..\windows\StoreLauncher.cs" | Out-Host
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/win32icon:$icon" "/out:$app\FacetDeck.exe" "$PSScriptRoot\..\windows\StoreLauncher.cs" "$source\windows\OpenRequest.cs" | Out-Host
     if ($LASTEXITCODE) { throw 'Launcher compilation failed' }
     & "$runtime\python.exe" -I -B -c 'import facetdeck.viewer, facetdeck.models, facetdeck.fit_samples, facetdeck.fit_dialog, facetdeck.updates, scipy, OCP, OpenGL, PIL'
     if ($LASTEXITCODE) { throw 'Portable import check failed' }

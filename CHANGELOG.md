@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+### Open several files in one window
+
+Select multiple files in Explorer, drop them into FacetDeck or use **Ctrl+O**. Choose **All on one new plate** to arrange the files together with 3 mm spacing, or **One tab per file** to inspect them separately. Existing tabs stay open.
+
+The Windows launchers now forward simultaneous open requests to one viewer, including during startup. Single files start loading immediately. You can see the running version next to the FacetDeck logo and in the three-dot menu.
+
 ## 0.3.0
 
 ### Check wall thickness and bed contact

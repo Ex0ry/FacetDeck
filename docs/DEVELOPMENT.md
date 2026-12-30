@@ -35,6 +35,8 @@ uv run --locked -m tests.test_materials
 uv run --locked -m tests.test_assembly
 uv run --locked -m tests.test_packing
 uv run --locked -m tests.test_view
+uv run --locked -m tests.test_open_files
+uv run --locked -m tests.test_explorer
 uv run --locked -m tests.test_fit_ui
 ```
 
@@ -45,6 +47,8 @@ For print work, inspect the overhang overlay with consistent normals. The fit es
 The fit-test suite checks per-side clearances, connected solids, closed caps, engraving and an STL round trip. The OpenGL interaction test stages a local copy with a mocked slicer in a temporary directory. Set `FACETDECK_TEST_IMAGES` to an existing scratch folder to inspect the selection, plate and synthetic notification. The update suite uses temporary settings and simulated replies. Keep the GitHub request out of window construction so unrelated UI tests stay offline.
 
 ## Startup and rendering
+
+Explorer can launch one process per selected file. Both Windows launchers use `windows/OpenRequest.cs` to forward paths to the viewer's local pipe during startup and while it runs. The viewer starts loading the first file immediately and groups requests arriving within 250 ms of one another. Test a cold start with twelve files and verify one window, one layout prompt and all twelve models.
 
 The viewer queues imports in the background. Binary STL uses packed NumPy records. CAD bindings and heavier mesh libraries load on demand. Keep OpenGL calls on the GUI thread. Rotation should reuse the current vertex buffer and the viewport should remain idle between interactions. The 512 MiB mesh cache can evict inactive, unmodified meshes for later reloading. Each tab retains up to four undo steps, subject to the 256 MiB history target. The recent menu stores up to ten local paths in per-user Qt settings. The active mesh, undo history and importer allocations also consume memory.
 

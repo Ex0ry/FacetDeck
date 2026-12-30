@@ -34,6 +34,7 @@
 !/windows/*.ps1
 !/windows/FacetDeck.iss
 !/windows/Launcher.cs
+!/windows/OpenRequest.cs
 !/docs/
 !/docs/*.md
 !/docs/images/

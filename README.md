@@ -85,7 +85,9 @@ Keep companion files next to the model. The viewer focuses on surfaces. It omits
 
 Open **More → Keyboard shortcuts** to customize 19 commands. Click a field, press the new keys and select **Apply**. Use **×** to clear a binding. The shortcuts below are the defaults.
 
-Drop files into the window or press **Ctrl+O**. Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
+Drop files into the window or press **Ctrl+O**. When you select several files, choose **All on one new plate** or **One tab per file**. On a shared plate, FacetDeck keeps each file together as one selectable part and leaves 3 mm between parts. If the layout exceeds the configured bed, you can still inspect the whole selection. Existing tabs stay open.
+
+Left-drag to orbit, right-drag to pan and scroll to zoom. Double-click to fit the model. Use **Ctrl+Tab** to switch tabs and **Ctrl+W** to close one. Choose **••• → Language** to follow the system or select English, Deutsch, Español or Français. On a German installation, look for **Sprache / Language**.
 
 - **See inside.** Toggle wireframe with **W**, inspect a section, or preview a filament finish with 0.20 mm layer lines. Save the viewport as a PNG with **Ctrl+S**.
 - **Measure a fit.** Press **M** and pick two points on the model. Read the distance and X, Y and Z offsets. Press **Esc** to leave measurement mode.

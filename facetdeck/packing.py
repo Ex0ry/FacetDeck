@@ -39,6 +39,48 @@ def combine(models, names):
     return prepare(np.concatenate(parts), "stl"), groups
 
 
+def file_plate(models, names, bedsize):
+    """Place whole files in one centered mesh without rebuilding their normals."""
+    if not 1 <= len(models) <= MAX_PARTS or len(names) != len(models):
+        raise ValueError(INVALID)
+    gap = 3.0
+    sizes = {i: tuple(model[1][:2]) for i, model in enumerate(models)}
+    width, depth = (n - 2 * gap for n in bedsize[:2])
+    layout = _layout(sizes, width, depth, gap, prefer_row=True)
+    if layout is None:
+        # Show all parts even on a small bed. The inspector flags oversized plates.
+        layout = _row(sizes, gap)
+    origins = []
+    span = np.zeros(3)
+    for i, (_, size, _) in enumerate(models):
+        turn, x, y = layout[i]
+        extent = size[[1, 0, 2]] if turn else size
+        corner = np.array([x, y, 0.0])
+        origins.append(corner + extent / 2)
+        span = np.maximum(span, corner + extent)
+
+    # Each input is centered and normalized. Write into a single output buffer.
+    output = np.empty((sum(len(m[0]) for m in models), 3, 6), dtype="f4")
+    groups = []
+    start = 0
+    for i, (data, size, _) in enumerate(models):
+        stop = start + len(data)
+        dest = output[start:stop]
+        if layout[i][0]:
+            # Rotate both positions and normals by +90° about Z.
+            for axis in (0, 3):
+                np.negative(data[:, :, axis + 1], out=dest[:, :, axis])
+                dest[:, :, axis + 1] = data[:, :, axis]
+                dest[:, :, axis + 2] = data[:, :, axis + 2]
+        else:
+            dest[:] = data
+        dest[:, :, :3] *= size.max() / span.max()
+        dest[:, :, :3] += (origins[i] - span / 2) / span.max()
+        groups.append((str(names[i]), start, stop))
+        start = stop
+    return (output, span, "stl"), groups
+
+
 def _split(free, x, y, w, h):
     # MaxRects: each remaining rectangle is empty, but rectangles may overlap.
     kept, fragments = [], []
@@ -87,6 +129,37 @@ def _arrange(parts, width, depth, gap, by_area, bottom_first):
     return result
 
 
+def _row(parts, gap):
+    result = {}
+    x = 0.0
+    for i, (w, _) in parts.items():
+        result[i] = (False, x, 0.0)
+        x += w + gap
+    return result
+
+
+def _layout(parts, width, depth, gap, prefer_row):
+    if (
+        prefer_row
+        and sum(w + gap for w, _ in parts.values()) <= width + gap + 1e-5
+        and max(h for _, h in parts.values()) <= depth + 1e-5
+    ):
+        # Keep labeled samples and short selections in their original order.
+        return _row(parts, gap)
+    for by_area, bottom_first in ((True, False), (False, False), (True, True), (False, True)):
+        result = _arrange(parts, width, depth, gap, by_area, bottom_first)
+        if result is not None:
+            return result
+    return None
+
+
+def _place(block, turn, x, y):
+    if turn:
+        block[:, :, :2] = block[:, :, [1, 0]]
+        block[:, :, 0] *= -1
+    block += np.array([x, y, 0]) - block.min(axis=(0, 1))
+
+
 def pack(model, groups, visible, bedsize, gap, *, prefer_row=False):
     """Align visible parts on Z=0 using XY envelopes and gap on all four borders.
 
@@ -128,34 +201,10 @@ def pack(model, groups, visible, bedsize, gap, *, prefer_row=False):
     depth -= 2 * gap
     if width <= 0 or depth <= 0:
         raise ValueError(NO_FIT)
-    if (
-        prefer_row
-        and sum(w + gap for w, _ in parts.values()) <= width + gap + 1e-5
-        and max(h for _, h in parts.values()) <= depth + 1e-5
-    ):
-        # A series of labeled samples reads left to right with the tabs facing forward.
-        result = {}
-        x = 0.0
-        for i, (w, _) in parts.items():
-            result[i] = (False, x, 0.0)
-            x += w + gap
-    else:
-        for by_area, bottom_first in (
-            (True, False),
-            (False, False),
-            (True, True),
-            (False, True),
-        ):
-            result = _arrange(parts, width, depth, gap, by_area, bottom_first)
-            if result is not None:
-                break
-        else:
-            raise ValueError(NO_FIT)
+    result = _layout(parts, width, depth, gap, prefer_row)
+    if result is None:
+        raise ValueError(NO_FIT)
     for i, (turn, x, y) in result.items():
         _, start, stop = groups[i]
-        block = points[start:stop]
-        if turn:
-            block[:, :, :2] = block[:, :, [1, 0]]
-            block[:, :, 0] *= -1
-        block += np.array([x - width / 2, y - depth / 2, 0]) - block.min(axis=(0, 1))
+        _place(points[start:stop], turn, x - width / 2, y - depth / 2)
     return prepare(points, model[2]), list(groups)
