@@ -230,8 +230,24 @@ class Inspector(QWidget):
         rows.setSpacing(6)
         self.open_edges = reading("Offene Kanten")
         self.bad_edges = reading("Mehrfach belegte Kanten")
+        self.show_errors = button("Netzfehler markieren", lambda: self.highlight("defects"))
+        self.show_errors.setCheckable(True)
         self.volume = reading("Volumen")
         self.overhang = reading("Überhang")
+        self.shells = reading("Getrennte Netze")
+        self.contact = reading("Auflagefläche")
+        self.floating = reading("Ohne Bettkontakt")
+        self.show_raised = button(
+            "Schwebende Netze markieren", lambda: self.highlight("raised_faces")
+        )
+        self.show_raised.setCheckable(True)
+        self.walls = button("Wandstärke prüfen …", self.check_walls)
+        self.wall_result = label("", "valueLabel")
+        self.show_thin = button("Dünne Stellen markieren", lambda: self.highlight("thin"))
+        self.show_thin.setCheckable(True)
+        self.legend = label(
+            "Rot markiert die betroffenen Flächen. Im Slicer prüfen.", "warning"
+        )
         self.normals = label("Normalen prüfen", "warning")
         rows = main
         self.heat = button("Überhänge anzeigen", self.heatmap)
@@ -328,6 +344,36 @@ class Inspector(QWidget):
             self.report.setText(tr("Wasserdicht") if stats["sealed"] else tr("Netzfehler"))
             self.tone(self.report, "ok" if stats["sealed"] else "alert")
             self.normals.setVisible(not stats["consistent"])
+            self.shells.setText(str(stats["shells"]))
+            self.show_errors.setVisible(stats["defects"] is not None)
+            self.contact.setText(
+                number(stats["contact"], ".4g")
+                + " mm² · "
+                + number(stats["contact_ratio"], ".1f")
+                + " %"
+            )
+            self.contact.setToolTip(tr("Anteil am umschließenden Rechteck in der XY-Ebene"))
+            self.floating.setText(str(stats["floating"]))
+            self.tone(self.floating, "alert" if stats["floating"] else "ok")
+            self.tone(self.contact, "ok" if stats["contact"] else "alert")
+            self.show_raised.setVisible(bool(stats["floating"]))
+            self.walls.setEnabled(stats["volume"] is not None)
+            self.walls.setToolTip(
+                ""
+                if self.walls.isEnabled()
+                else tr("Nur geschlossene Volumen können geprüft werden.")
+            )
+            self.wall_result.setVisible("thin" in stats)
+            self.show_thin.setVisible(bool(stats.get("hits")))
+            if "thin" in stats:
+                self.wall_result.setText(
+                    tr("{hits} von {total} Stichproben unter {width} mm").format(
+                        hits=stats["hits"],
+                        total=stats["probes"],
+                        width=number(stats["width"], ".2f"),
+                    )
+                )
+                self.tone(self.wall_result, "alert" if stats["hits"] else "normal")
             self.open_edges.setText(str(stats["open"]))
             self.bad_edges.setText(str(stats["bad"]))
             for widget in (self.open_edges, self.bad_edges):
@@ -350,6 +396,12 @@ class Inspector(QWidget):
         view.model_span = float(size.max())
         if stats and stats.get("angle") != item.get("angle", 45):
             self.overhang.setText("–")
+        active = stats.get("highlight") if stats and self.pages.currentIndex() == 0 else None
+        view.issues = stats.get(active) if active else None
+        self.legend.setVisible(view.issues is not None)
+        self.show_raised.setChecked(active == "raised_faces")
+        self.show_thin.setChecked(active == "thin")
+        self.show_errors.setChecked(active == "defects")
         self.heat.setChecked(item.get("heat", False))
         self.owner.view.heat = self.heat.isChecked()
         self.owner.view.floor = -float(size[2] / size.max()) / 2
@@ -482,8 +534,32 @@ class Inspector(QWidget):
             SETTINGS.setValue("slicer", name)
             self.launch(("slicer", Path(name)))
 
+    def check_walls(self):
+        stats = self.owner.items[self.owner.active]["stats"]
+        width, ok = QInputDialog.getDouble(
+            self,
+            tr("Wandstärke prüfen …"),
+            tr("Extrusionsbreite in mm"),
+            stats.get("width", 0.4),
+            0.05,
+            5,
+            2,
+        )
+        if ok:
+            self.launch(("walls", width))
+
+    def highlight(self, key):
+        item = self.owner.items[self.owner.active]
+        stats = item["stats"]
+        stats["highlight"] = None if stats.get("highlight") == key else key
+        item["heat"] = False
+        self.refresh()
+
     def heatmap(self):
-        self.owner.items[self.owner.active]["heat"] = self.heat.isChecked()
+        item = self.owner.items[self.owner.active]
+        if item.get("stats"):
+            item["stats"].pop("highlight", None)
+        item["heat"] = self.heat.isChecked()
         self.refresh()
 
     def change_bed(self):
@@ -580,10 +656,25 @@ class Inspector(QWidget):
     def receive(self, result, error):
         item = self.task.item
         item.pop("saved_name", None)
+        walls = isinstance(self.task.action, tuple) and self.task.action[0] == "walls"
+        if walls and (self.task.model[0] is not item["model"][0] or not item.get("stats")):
+            return
         if self.task.action == "check" and not error and result[0][0] is not item["model"][0]:
             return
         if error:
             item["notice"] = error[:150]
+        elif walls:
+            mask, count = result
+            hits = int(mask.sum())
+            item["stats"].update(
+                thin=mask if hits else None,
+                probes=count,
+                hits=hits,
+                width=self.task.action[1],
+                highlight="thin" if hits else None,
+            )
+            item["heat"] = False
+            item["notice"] = ""
         elif self.task.action == "split":
             model, groups = result
             if len(groups) > 1:
@@ -617,6 +708,10 @@ class Inspector(QWidget):
                     item.pop(key, None)
                 item["model"] = model
                 item["modified"] = True
+            elif item.get("stats") and "thin" in item["stats"]:
+                # Changing the overhang angle does not change wall thickness.
+                for key in ("thin", "probes", "width", "hits", "highlight"):
+                    stats[key] = item["stats"].get(key)
             item["stats"] = stats
             item["notice"] = (
                 "Vorschau geändert · Als Kopie speichern" if item.get("modified") else ""

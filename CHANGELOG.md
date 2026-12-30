@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+### Check wall thickness and bed contact
+
+Open **3D print → Print → Check mesh** to see how much of the model touches the bed and how many separate shells it contains. Highlight shells that sit entirely above the bed, or show faces next to open edges and edges shared by more than two triangles.
+
+For a closed solid, select **Check wall thickness** and enter your slicer's extrusion width. FacetDeck marks thin spots in red. Use the Z section to look inside the model.
+
+The wall check samples up to 16,000 triangle centers and can miss small features. Check the layer preview in your slicer before printing.
+
 ## 0.2.1
 
 ### Faster STL export and slicer handoff

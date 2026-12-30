@@ -28,6 +28,12 @@ https://github.com/user-attachments/assets/52f043a4-5fb1-44a3-8a7d-31a2f75c5c67
 3. With multiple parts in one view, use **Material** to isolate, hide, color or align individual parts. **Tools** combines loaded tabs on a new plate, compares print orientations and arranges parts with clearance. Review the result before slicing.
 4. Choose **Open in slicer** to send the visible geometry as an STL copy. Pick an installed slicer or browse to its local executable. Colors and source assembly metadata are absent from STL.
 
+## Check wall thickness and bed contact
+
+Run **3D print → Print → Check mesh**. Highlight faces next to open edges or edges shared by more than two triangles. FacetDeck counts shells connected by shared edges and can highlight entire shells above the bed. The contact percentage compares the area of triangles on the build plane with the model's XY bounding rectangle. Rotate the model using the print tools to compare poses.
+
+For a closed solid, select **Check wall thickness** and enter your slicer's extrusion width. FacetDeck probes inward from up to 16,000 triangle centers and marks sampled faces in red when a roughly opposing surface is closer than that width. Toggle the highlight or move the Z section to see inside. Small features between samples, islands within a connected shell and curved first layers can escape these checks. Confirm the result in your slicer's layer preview.
+
 ## Print a fit test
 
 https://github.com/user-attachments/assets/dd9ee94b-083f-41aa-b004-9ae8faaab8c4

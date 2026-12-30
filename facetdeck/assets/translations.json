@@ -249,6 +249,71 @@
     "es": " · Revisar normales",
     "fr": " · Vérifier les normales"
   },
+  "Getrennte Netze": {
+    "en": "Mesh shells",
+    "es": "Mallas separadas",
+    "fr": "Coques distinctes"
+  },
+  "Auflagefläche": {
+    "en": "Bed contact",
+    "es": "Contacto con la base",
+    "fr": "Surface de contact"
+  },
+  "Ohne Bettkontakt": {
+    "en": "Off the bed",
+    "es": "Sin contacto",
+    "fr": "Sans contact"
+  },
+  "Schwebende Netze markieren": {
+    "en": "Highlight floating shells",
+    "es": "Marcar mallas flotantes",
+    "fr": "Marquer les coques flottantes"
+  },
+  "Wandstärke prüfen …": {
+    "en": "Check wall thickness…",
+    "es": "Comprobar espesor…",
+    "fr": "Vérifier les parois…"
+  },
+  "Dünne Stellen markieren": {
+    "en": "Highlight thin spots",
+    "es": "Marcar zonas finas",
+    "fr": "Marquer les zones fines"
+  },
+  "Extrusionsbreite in mm": {
+    "en": "Extrusion width in mm",
+    "es": "Ancho de extrusión en mm",
+    "fr": "Largeur d’extrusion en mm"
+  },
+  "{hits} von {total} Stichproben unter {width} mm": {
+    "en": "{hits} of {total} samples below {width} mm",
+    "es": "{hits} de {total} muestras por debajo de {width} mm",
+    "fr": "{hits} sur {total} mesures sous {width} mm"
+  },
+  "Für die Wandprüfung ist ein geschlossenes Volumen erforderlich.": {
+    "en": "Wall checks require a closed solid.",
+    "es": "Se necesita un sólido cerrado para comprobar el espesor.",
+    "fr": "La vérification des parois nécessite un solide fermé."
+  },
+  "Rot markiert die betroffenen Flächen. Im Slicer prüfen.": {
+    "en": "Red marks the affected faces. Verify in your slicer.",
+    "es": "Las caras afectadas se marcan en rojo. Compruébalas en el laminador.",
+    "fr": "Les faces concernées apparaissent en rouge. Vérifiez dans le trancheur."
+  },
+  "Nur geschlossene Volumen können geprüft werden.": {
+    "en": "Only closed solids can be checked.",
+    "es": "Solo se pueden comprobar sólidos cerrados.",
+    "fr": "Seuls les solides fermés peuvent être vérifiés."
+  },
+  "Netzfehler markieren": {
+    "en": "Highlight mesh defects",
+    "fr": "Marquer les défauts du maillage",
+    "es": "Marcar defectos de malla"
+  },
+  "Anteil am umschließenden Rechteck in der XY-Ebene": {
+    "en": "Share of the XY bounding rectangle",
+    "fr": "Part du rectangle englobant en XY",
+    "es": "Porcentaje del rectángulo envolvente en XY"
+  },
   "STL wird erstellt …": {
     "en": "Creating STL…",
     "es": "Creando STL…",

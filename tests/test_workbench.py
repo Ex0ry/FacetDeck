@@ -1,7 +1,7 @@
 import tempfile
 import time
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import trimesh
 from PySide6.QtCore import QSettings
@@ -84,6 +84,11 @@ with tempfile.TemporaryDirectory() as tmp:
     panel.launch("check")
     wait()
     assert item["stats"]["angle"] == 60
+    assert panel.shells.text() == "2" and panel.floating.text() == "0"
+    panel.launch(("walls", 0.4))
+    wait()
+    assert item["stats"]["hits"] == 0 and win.view.issues is None
+    assert panel.wall_result.isVisible()
     panel.section.setValue(60)
     assert win.view.section == 0.60
     panel.section.setValue(100)
@@ -114,6 +119,37 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not panel.material.parts.isHidden()
     win.tabs.setCurrentIndex(0)
     assert win.view.layer_height == 0.12
+    # Verify both overlays and that switching tabs clears the active face mask.
+    sheet = trimesh.creation.box(extents=(18, 13, 0.3))
+    raised = sheet.copy().apply_translation([24, 0, 3])
+    trimesh.util.concatenate([sheet, raised]).export(folder / "Sheets.stl")
+    win.open(str(folder / "Sheets.stl"))
+    wait()
+    panel.launch("check")
+    wait()
+    assert panel.floating.text() == "1"
+    panel.show_raised.click()
+    assert win.view.issues.sum() == 12
+    floating_frame = win.view.grabFramebuffer()
+    panel.launch(("walls", 0.4))
+    wait()
+    assert panel.show_thin.isChecked() and not panel.show_raised.isChecked()
+    assert win.view.issues.sum() == 8
+    assert win.view.grabFramebuffer() != floating_frame
+    win.tabs.setCurrentIndex(0)
+    assert win.view.issues is None
+    win.tabs.setCurrentIndex(win.tabs.count() - 1)
+    assert win.view.issues.sum() == 8
+    panel.show_thin.click()
+    assert win.view.issues is None
+    # A file reloaded after cache eviction may have a different triangle count.
+    sheets = win.items[win.active]
+    win.tabs.setCurrentIndex(0)
+    sheets["model"] = (Mock(nbytes=513 * 1024**2),)
+    original.export(folder / "Next.stl")
+    win.open(str(folder / "Next.stl"))
+    wait()
+    assert "model" not in sheets and "stats" not in sheets
     print(
         "Print UI, slicer staging, layer modes, split, orientation, pack and combined tabs passed."
     )

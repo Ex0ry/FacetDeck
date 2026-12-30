@@ -18,8 +18,10 @@ def check_repair(shape, missing_edges):
     _, before = process(broken, "check")
     assert before["open"] == missing_edges and not before["sealed"]
     assert before["volume"] is None
+    assert before["defects"].sum() == missing_edges
     fixed, after = process(broken, "repair")
     assert after["sealed"] and after["consistent"]
+    assert after["defects"] is None
     assert after["open"] == after["bad"] == 0
     np.testing.assert_array_equal(broken[0], original)
     return fixed, after
@@ -44,6 +46,30 @@ def main():
     )
     _, stats = process(pair, "check")
     np.testing.assert_allclose(stats["overhang"], 100 / 12, rtol=1e-5)
+    assert stats["shells"] == 2 and stats["floating"] == 1
+    assert np.flatnonzero(stats["raised_faces"]).tolist() == list(range(12, 24))
+    np.testing.assert_allclose(stats["contact"], 100, rtol=1e-5)
+
+    plate = trimesh.creation.box(extents=[10, 10, 0.3])
+    sheet = prepare(plate.triangles, "stl")
+    marked, count = process(sheet, ("walls", 0.4))
+    assert count == 12
+    np.testing.assert_array_equal(marked, abs(plate.face_normals[:, 2]) > 0.99)
+    assert not process(sheet, ("walls", 0.3))[0].any()
+    assert not process(sheet, ("walls", 0.2))[0].any()
+    first = plate.triangles.copy()
+    plate.apply_translation([15, 0, 0])
+    twins = prepare(np.concatenate([first, plate.triangles]), "stl")
+    _, twin_stats = process(twins, "check")
+    assert twin_stats["shells"] == 2 and twin_stats["floating"] == 0
+    np.testing.assert_allclose(twin_stats["contact"], 200, rtol=1e-5)
+    np.testing.assert_allclose(twin_stats["contact_ratio"], 80, rtol=1e-5)
+    try:
+        process(prepare(plate.triangles[:-1], "stl"), ("walls", 0.4))
+    except ValueError as exc:
+        assert "geschlossen" in str(exc)
+    else:
+        raise AssertionError("Open shells must not receive a thickness estimate")
 
     block = prepare(trimesh.creation.box(extents=[10, 20, 30]).triangles, "obj")
     # Standing on the largest face breaks a zero-overhang tie. A second run is stable.

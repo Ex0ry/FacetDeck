@@ -11,6 +11,8 @@ layout(location=1) in vec3 normal;
 uniform mat4 mvp;
 uniform mat4 rotation;
 layout(location=2) in vec3 faceColor;
+layout(location=3) in float issue;
+flat out float flag;
 flat out vec3 part;
 out vec3 up;
 out vec3 n;
@@ -19,6 +21,7 @@ flat out float slope;
 uniform bool bed;
 uniform float floorZ;
 void main(){
+    flag=issue;
     part=faceColor;
     up=rotation[2].xyz;
     slope=normal.z;
@@ -56,6 +59,8 @@ uniform float layers;
 uniform vec3 tint;
 uniform bool useParts;
 flat in vec3 part;
+flat in float flag;
+uniform bool inspecting;
 in vec3 up;
 
 void main(){
@@ -68,11 +73,16 @@ void main(){
         return;
     }
     if(world.z>sectionZ) discard;
-    if(wire){
+    if(wire && !inspecting){
         color=vec4(.49,.90,.86,1.);
         return;
     }
     vec3 N=normalize(n);
+    if(inspecting){
+        vec3 mark=flag>0.5?vec3(1.,.18,.21):vec3(.47,.52,.61);
+        color=vec4(mark*(.64+.36*abs(N.z)),1.);
+        return;
+    }
     vec3 pigment=useParts?part:tint;
     // Layer count is defined in model space; fade grooves before they alias.
     float height=(world.z-floorZ)*layers;
@@ -128,6 +138,8 @@ class View(QOpenGLWidget):
         self.pending = False
         self.wire = False
         self.heat = False
+        self.issues = None
+        self.uploaded_issues = None
         self.floor = -0.5
         self.angle = 45
         self.section = 1.0
@@ -180,6 +192,10 @@ class View(QOpenGLWidget):
         self.colors = GL.glGenBuffers(1)
         GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self.colors)
         GL.glVertexAttribPointer(2, 3, GL.GL_FLOAT, False, 12, GL.ctypes.c_void_p(0))
+        self.flags = GL.glGenBuffers(1)
+        GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self.flags)
+        GL.glVertexAttribPointer(3, 1, GL.GL_UNSIGNED_BYTE, False, 1, GL.ctypes.c_void_p(0))
+        self.uploaded_issues = None
         GL.glEnable(GL.GL_DEPTH_TEST)
         GL.glClearColor(0.082, 0.086, 0.102, 1.0)
         self.pending = self.data is not None
@@ -203,6 +219,17 @@ class View(QOpenGLWidget):
                 g.glBufferData(g.GL_ARRAY_BUFFER, colors.nbytes, colors, g.GL_STATIC_DRAW)
                 g.glEnableVertexAttribArray(2)
             self.pending = False
+        if self.uploaded_issues is not self.issues:
+            if self.issues is None:
+                g.glDisableVertexAttribArray(3)
+            else:
+                import numpy as np
+
+                flags = np.repeat(self.issues.view("u1"), 3)
+                g.glBindBuffer(g.GL_ARRAY_BUFFER, self.flags)
+                g.glBufferData(g.GL_ARRAY_BUFFER, flags.nbytes, flags, g.GL_STATIC_DRAW)
+                g.glEnableVertexAttribArray(3)
+            self.uploaded_issues = self.issues
         m = QMatrix4x4()
         m.ortho(0, self.width(), self.height(), 0, -2.0, 2.0)
         m.translate(self.width() / 2 + self.pan.x(), self.height() / 2 + self.pan.y(), 0)
@@ -221,12 +248,17 @@ class View(QOpenGLWidget):
             g.glGetUniformLocation(self.program, "heat"),
             int(self.heat and not self.wire),
         )
-        transparent = self.filament in ("Glass", "PETG Translucent") and not self.wire
+        transparent = (
+            self.filament in ("Glass", "PETG Translucent")
+            and not self.wire
+            and self.issues is None
+        )
         metal = self.filament in ("Aluminum", "Steel", "Brass")
         layer_count = 0.0
         if not metal and self.filament not in ("Glass", "Resin") and self.layer_height > 0:
             layer_count = self.model_span / self.layer_height
         for key, value in {
+            "inspecting": self.issues is not None,
             "metallic": metal,
             "silk": self.filament == "Silk PLA",
             "carbon": self.filament == "PA-CF",
@@ -251,7 +283,9 @@ class View(QOpenGLWidget):
         g.glDrawArrays(g.GL_TRIANGLES, 0, 6)
         g.glEnable(g.GL_DEPTH_TEST)
         g.glUniform1i(bed, 0)
-        g.glPolygonMode(g.GL_FRONT_AND_BACK, g.GL_LINE if self.wire else g.GL_FILL)
+        g.glPolygonMode(
+            g.GL_FRONT_AND_BACK, g.GL_LINE if self.wire and self.issues is None else g.GL_FILL
+        )
         if transparent:
             # Draw the inner surface first, retaining its color behind the nearest front.
             g.glEnable(g.GL_BLEND)

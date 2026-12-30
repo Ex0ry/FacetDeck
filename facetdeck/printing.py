@@ -21,9 +21,8 @@ def mesh_of(model):
     return mesh
 
 
-def boundaries(mesh):
-    counts = np.bincount(mesh.edges_unique_inverse, minlength=len(mesh.edges_unique))
-    return mesh.edges_unique[counts == 1], int((counts > 2).sum())
+def edge_counts(mesh):
+    return np.bincount(mesh.edges_unique_inverse, minlength=len(mesh.edges_unique))
 
 
 def score(mesh, down, threshold):
@@ -88,14 +87,62 @@ def orient(mesh, threshold, bed=None):
     return label
 
 
+def bed_support(mesh):
+    """Count edge-connected shells and find shells entirely above the build plane."""
+    import trimesh
+
+    labels = trimesh.graph.connected_component_labels(mesh.face_adjacency, len(mesh.faces))
+    low = np.full(labels.max() + 1, np.inf)
+    z = mesh.vertices[:, 2]
+    np.minimum.at(low, labels, z[mesh.faces].min(axis=1))
+    raised = low > z.min() + mesh.extents.max() * 1e-6
+    return len(low), int(raised.sum()), raised[labels]
+
+
+def thin_faces(mesh, width):
+    """Probe inward along face normals, stopping at the first material exit."""
+    from manifold3d import Manifold, Mesh64
+
+    solid = None
+    if mesh.is_volume:
+        solid = Manifold(Mesh64(mesh.vertices, np.ascontiguousarray(mesh.faces, dtype="u8")))
+    if solid is None or solid.is_empty():
+        raise ValueError("Für die Wandprüfung ist ein geschlossenes Volumen erforderlich.")
+
+    # Use the same deterministic sample on every run. Limit rays on dense meshes.
+    count = len(mesh.faces)
+    ids = np.linspace(0, count - 1, min(count, 16000), dtype=int)
+    flags = np.zeros(count, dtype=bool)
+    epsilon = max(mesh.extents.max() * 1e-8, 1e-7)
+    normals = mesh.face_normals[ids]
+    centers = mesh.vertices[mesh.faces[ids]].mean(axis=1)
+    for index, center, normal in zip(ids, centers, normals, strict=True):
+        hits = solid.ray_cast(center - normal * epsilon, center - normal * width)
+        if hits and np.dot(hits[0].normal, normal) < -0.5:
+            distance = epsilon + hits[0].distance * (width - epsilon)
+            flags[index] = distance < width - epsilon
+    return flags, len(ids)
+
+
 def report(mesh, angle=45):
-    edges, bad = boundaries(mesh)
+    counts = edge_counts(mesh)
+    irregular = counts != 2
+    defects = None
+    if irregular.any():
+        defects = irregular[mesh.edges_unique_inverse].reshape(-1, 3).any(axis=1)
     sealed = mesh.is_watertight
     volume = mesh.volume / 1000 if mesh.is_volume else None
-    area, _ = score(mesh, [0, 0, -1], np.sin(np.deg2rad(angle)))
+    shells, floating, mask = bed_support(mesh)
+    area, contact = score(mesh, [0, 0, -1], np.sin(np.deg2rad(angle)))
     return {
-        "open": len(edges),
-        "bad": bad,
+        "shells": shells,
+        "floating": floating,
+        "raised_faces": mask if floating else None,
+        "contact": contact,
+        "contact_ratio": 100 * contact / max(mesh.extents[0] * mesh.extents[1], 1e-20),
+        "defects": defects,
+        "open": int((counts == 1).sum()),
+        "bad": int((counts > 2).sum()),
         "sealed": sealed,
         "consistent": mesh.is_winding_consistent,
         "volume": volume,
@@ -109,7 +156,7 @@ def cap_loops(mesh):
     # Skip branches and non-planar loops. A guessed cap could erase intentional features.
     import mapbox_earcut
 
-    edges, _ = boundaries(mesh)
+    edges = mesh.edges_unique[edge_counts(mesh) == 1]
     neighbors = defaultdict(set)
     for a, b in edges:
         neighbors[a].add(b)
@@ -157,6 +204,8 @@ def process(model, action, angle=45, bed=None):
     mesh = mesh_of(model)
     if action == "check":
         return model, report(mesh, angle)
+    if isinstance(action, tuple) and action[0] == "walls":
+        return thin_faces(mesh, action[1])
     if action == "orient":
         orientation = orient(mesh, np.sin(np.deg2rad(angle)), bed)
     elif action == "repair":

@@ -408,6 +408,7 @@ class Window(QWidget):
         else:
             self.panel.hide()
             if self.view:
+                self.view.issues = None
                 self.view.heat = False
                 self.view.section = 1.0
                 self.view.update()
@@ -450,6 +451,7 @@ class Window(QWidget):
         self.stack.setCurrentIndex(0)
         if self.view:
             self.view.data = None
+            self.view.issues = None
             self.view.face_colors = None
         if not self.active:
             self.idle()
@@ -526,6 +528,7 @@ class Window(QWidget):
                     ):
                         for field in (
                             "model",
+                            "stats",
                             "source_model",
                             "groups",
                             "face_colors",
